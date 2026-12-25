@@ -74,7 +74,7 @@ section{margin:0 0 14px}
 .gesetz{hyphens:auto;overflow-wrap:break-word;line-height:1.6}.gesetz .p{margin:0 0 16px}.gesetz dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 10px;margin:8px 0}.gesetz dd{margin:0}.gesetz sup.s{color:var(--leise);margin-right:2px}
 .tab{overflow-x:auto;margin:10px 0}.tab table{border-collapse:collapse;font-size:.88rem;hyphens:none}.tab td,.tab th{border:1px solid var(--linie);padding:5px 8px;vertical-align:top;text-align:left}
 details{margin:14px 0}summary{cursor:pointer;min-height:44px;display:flow-root;padding:8px 0}
-dialog{width:min(40rem,94vw);max-height:88vh;overflow-y:auto;border:1px solid var(--linie);border-radius:14px;padding:16px;color:var(--tinte);background:var(--grund)}dialog::backdrop{background:#0b1020b3}dialog .prim{position:sticky;top:0}#box{width:min(26rem,92vw)}#box .prim{position:static}#box .warn{border-color:var(--schlecht)}
+dialog{width:min(40rem,94vw);max-height:88vh;overflow-y:auto;border:1px solid var(--linie);border-radius:14px;padding:16px;color:var(--tinte);background:var(--grund)}dialog::backdrop{background:#0b1020b3}dialog .prim{position:sticky;top:0}#box{width:min(26rem,92vw)}#box .prim{position:sticky;bottom:0;top:auto;margin:14px 0 0;box-shadow:0 0 0 16px var(--grund)}#box h2{margin:0 0 .4rem;font-size:1.3rem}#box h3{margin:.9rem 0 .2rem}#box ul{margin:0;padding-left:1.2rem}#box li{margin:0 0 3px}#box .warn{border-color:var(--schlecht)}
 
 /* Menü */
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--grund);border-top:1px solid var(--linie);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));z-index:2}
@@ -82,6 +82,11 @@ nav button{display:flex;flex-direction:column;align-items:center;gap:2px;margin:
 nav button[aria-current]{color:var(--haupt);font-weight:700;background:var(--stufe)}
 @media(min-width:800px){nav{top:0;right:auto;width:200px;flex-direction:column;border-top:0;border-right:1px solid var(--linie);padding:20px 10px;gap:4px}nav button{flex-direction:row;gap:12px;padding:11px 14px;font-size:1rem}body:not(.runde):has(nav:not([hidden])){padding-left:200px}main{padding-top:32px}.ausweis dl{grid-template-columns:repeat(4,1fr)}.vier{grid-template-columns:repeat(4,1fr)}.runde main{min-height:0}.aktion{margin:0 -16px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Lernzettel: kompakt, der Paragraph ist zugleich der Weg ins Glossar */
+.lz{border-bottom:1px solid var(--linie);padding-bottom:2px}.lz h2{margin:1rem 0 .2rem;hyphens:auto}.lz ul{margin:0 0 6px;padding-left:1.15rem;font-size:1rem;line-height:1.42}.lz li{margin:0 0 2px}.lzmerk{margin:4px 0 2px}.lz details{margin:2px 0}
+.lznorm{display:block;position:relative;text-align:left;min-height:44px;margin:0;padding:11px 34px 3px 0;border:0;background:none;color:var(--link);font-size:1rem;line-height:1.35}.lznorm svg{position:absolute;right:4px;top:11px;width:20px;height:20px}
+.tt td,.tt th{hyphens:auto;overflow-wrap:break-word}
 </style></head><body>
 <nav id="nav" aria-label="Hauptmenü" hidden>
 <button data-a="go:start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5.5v-6h-5v6H4z"/></svg>Start</button>
@@ -93,6 +98,15 @@ nav button[aria-current]{color:var(--haupt);font-weight:700;background:var(--stu
 <main id="app"></main>
 <dialog id="dlg"></dialog><dialog id="box"></dialog>
 <script>window.WEB=true;
+// Was ist neu? Neueste Version zuerst. Die oberste Nummer ist zugleich die App-Version.
+// Je Version höchstens vier Stichworte, keine ganzen Sätze.
+const NEUES=[
+{v:'5.2',datum:'25.12.2026',punkte:['Update-Fenster: Neuerungen beim ersten Öffnen','Alle Änderungen nachlesbar unter Profil']},
+{v:'5.1',datum:'25.12.2026',punkte:['Lernzettel stark gekürzt, nur noch Stichpunkte','Paragraph antippen: weiter ins Glossar','Paragraph abwählen: sofort aus dem Lernzettel raus']},
+{v:'5',datum:'25.12.2026',punkte:['Neues Design, Hell und Dunkel','Wiederholungen nach Lernstand','Favoriten, Fehlerstapel, mehrere Profile','Offline nutzbar']},
+{v:'4',datum:'25.12.2026',punkte:['Klausurvorbereitung mit Lernzettel, Karten, Quiz','21 Steuergesetze im Glossar','Neues Kapitel: USt Ausland (LF06)']},
+];
+
 // Lerninhalte. Jede Aufgabe hat eine feste Kennung (id). Sie darf nie geändert oder neu vergeben werden,
 // weil der Lernfortschritt daran hängt. Neue Aufgaben bekommen eine neue Kennung, der Platz ist egal.
 const INHALTSSTAND='25.12.2026', FACHLICH_GEPRUEFT=''; // Datum eintragen, sobald jemand geprüft hat
@@ -309,21 +323,21 @@ const KARTEN=[
  hinten:'B2B: Sitz des Empfängers (§ 3a Abs. 2). B2C: Sitz des leistenden Unternehmers (§ 3a Abs. 1)',norm:'§ 3a UStG'},
 ];
 
-// Themenliste: [Name, Suchwörter (Regex), Paragraphen, Lektionen mit Fragen und Karten, Kernpunkte]
+// Themenliste: [Name, Suchwörter (Regex), Paragraphen, Lektionen mit Fragen und Karten, Merken: 'Gesetz:Paragraph|Text']
 const THEMEN=[
-['Steuerbare Umsätze','steuerbar|leistungsaustausch|steuerbarkeit','UStG:1,2,3,3a',['Grundlagen','Unternehmer','Leistung','Entgelt','Inland'],['Prüfschema: Lieferung oder sonstige Leistung, Unternehmer, Inland, Entgelt, im Rahmen des Unternehmens','Erst Steuerbarkeit prüfen, dann Steuerbefreiung, dann Bemessungsgrundlage und Steuersatz']],
-['Unternehmer','unternehmer(?!.*erklär)|unternehmen im sinne','UStG:2,2b,19',['Unternehmer'],['Selbstständige, nachhaltige Tätigkeit zur Erzielung von Einnahmen, Gewinnabsicht nicht nötig']],
-['Lieferung und sonstige Leistung','^lieferung|sonstige leistung|leistungsarten|werklieferung','UStG:3,3a',['Leistung'],['Lieferung: Verschaffung der Verfügungsmacht','Sonstige Leistung: alles, was keine Lieferung ist']],
-['Ort der Leistung','\\bort\\b|leistungsort|lieferort','UStG:3,3a,3b,3c,3d,3e',['Ort','Reverse Charge'],['Lieferung mit Versendung: Beginn der Versendung (§ 3 Abs. 6)','Sonstige Leistung B2B: Sitz des Empfängers (§ 3a Abs. 2), B2C: Sitz des Leistenden (§ 3a Abs. 1)','Ausnahmen prüfen: Grundstück, Fernverkauf, Beförderung']],
-['Unentgeltliche Wertabgaben','unentgeltlich|wertabgabe|eigenverbrauch|entnahme','UStG:3,10',['Entgelt'],['Entnahme von Gegenständen: wie Lieferung (§ 3 Abs. 1b)','Private Nutzung oder unentgeltliche Leistung: wie sonstige Leistung (§ 3 Abs. 9a)']],
-['Ausfuhr ins Drittland','ausfuhr|drittland|export|ust ausland|umsatzsteuer ausland','UStG:4,6;UStDV:8,9,10,13',['Drittland'],['Ort der Lieferung liegt am Beginn der Versendung, also im Inland: steuerbar','Steuerfrei nach § 4 Nr. 1a, wenn § 6 erfüllt ist','Bei Abholung muss der Kunde ausländischer Abnehmer sein','Nachweis durch Belege und Buchführung nötig','Vorsteuerabzug bleibt erhalten (§ 15 Abs. 3)','Buchung: Forderungen an steuerfreie Umsätze § 4 Nr. 1a']],
-['Einfuhr aus dem Drittland','einfuhr|import|drittland|ust ausland|umsatzsteuer ausland','UStG:1,3,5,11,15,21,21a',['Drittland'],['Einfuhr ist steuerbar nach § 1 Abs. 1 Nr. 4','Einfuhrumsatzsteuer ist unter den Voraussetzungen des § 15 als Vorsteuer abziehbar','Schuldet der Lieferer die Einfuhrumsatzsteuer, liegt der Lieferort im Inland (§ 3 Abs. 8)']],
-['Innergemeinschaftliche Lieferung','innergemeinschaftliche?n? (liefer|waren|umsätz|handel)|^innergemeinschaftliche?r?$|ust ausland|umsatzsteuer ausland|\\bb2b\\b','UStG:4,6a,14a,18a,18e,27a;UStDV:17a,17b,17d',['Innergemeinschaftlich'],['Vier Voraussetzungen des § 6a Abs. 1, dazu Nachweis','Kunde muss gültige USt-IdNr. eines anderen Mitgliedstaats verwenden','Steuerfrei nach § 4 Nr. 1b, aber nur mit richtiger Zusammenfassender Meldung','Rechnung bis zum 15. Tag des Folgemonats mit beiden USt-IdNrn. (§ 14a Abs. 3)','Buchung: Forderungen an steuerfreie i. g. Lieferungen']],
-['Innergemeinschaftlicher Erwerb','innergemeinschaftliche?r?n? erwerb|erwerbsschwelle|^innergemeinschaftliche?r?$|ust ausland|umsatzsteuer ausland|\\bb2b\\b','UStG:1,1a,1b,3d,15',['Innergemeinschaftlich'],['Steuerbar nach § 1 Abs. 1 Nr. 5 in Verbindung mit § 1a','Ort: Ende der Beförderung oder Versendung (§ 3d)','Erwerbsschwelle 12.500 Euro, nur für bestimmte Erwerber','Buchung: Wareneingang an Verbindlichkeiten, dazu Vorsteuer aus i. g. Erwerb an Umsatzsteuer aus i. g. Erwerb']],
-['Fernverkauf','fernverkauf|versandhandel|3c\\b|\\bb2c\\b|\\bi?oss\\b|one.?stop','UStG:3c,3,18j,18k,16',['Fernverkauf und OSS'],['Verkauf an Privatkunden in anderen EU-Staaten: Ort ist das Ende der Versendung (§ 3c Abs. 1)','Ausnahme: insgesamt höchstens 10.000 Euro im Jahr (§ 3c Abs. 4), Verzicht bindet zwei Jahre','OSS (§ 18j): vierteljährlich. IOSS (§ 18k): monatlich, Sendungen bis 150 Euro aus dem Drittland']],
-['Reverse Charge','reverse|13b\\b|steuerschuldner','UStG:13b,3a,14a,15',['Reverse Charge'],['Leistungsempfänger schuldet die Steuer (§ 13b Abs. 5)','Rechnung ohne Steuerausweis, mit Hinweis „Steuerschuldnerschaft des Leistungsempfängers“','Beim Empfänger Umsatzsteuer und bei Berechtigung zugleich Vorsteuer']],
+['Steuerbare Umsätze','steuerbar|leistungsaustausch|steuerbarkeit','UStG:1,2,3,3a',['Grundlagen','Unternehmer','Leistung','Entgelt','Inland'],['UStG:1|Reihenfolge der Prüfung: steuerbar, steuerfrei, Bemessungsgrundlage, Steuersatz']],
+['Unternehmer','unternehmer(?!.*erklär)|unternehmen im sinne','UStG:2,2b,19',['Unternehmer']],
+['Lieferung und sonstige Leistung','^lieferung|sonstige leistung|leistungsarten|werklieferung','UStG:3,3a',['Leistung']],
+['Ort der Leistung','\\bort\\b|leistungsort|lieferort','UStG:3,3a,3b,3c,3d,3e',['Ort','Reverse Charge']],
+['Unentgeltliche Wertabgaben','unentgeltlich|wertabgabe|eigenverbrauch|entnahme','UStG:3,10',['Entgelt']],
+['Ausfuhr ins Drittland','ausfuhr|drittland|export|ust ausland|umsatzsteuer ausland','UStG:4,6;UStDV:8,9,10,13',['Drittland'],['UStG:6|Vorsteuerabzug bleibt trotz Steuerfreiheit erhalten (§ 15 Abs. 3)','UStG:6|Buchung: Forderungen an steuerfreie Umsätze § 4 Nr. 1a']],
+['Einfuhr aus dem Drittland','einfuhr|import|drittland|ust ausland|umsatzsteuer ausland','UStG:1,3,5,11,15,21,21a',['Drittland'],['UStG:15|Buchung: Einfuhrumsatzsteuer an Bank']],
+['Innergemeinschaftliche Lieferung','innergemeinschaftliche?r?n? (liefer|waren|umsätz|handel|verk[aä]uf)|^innergemeinschaftliche?r?$|ust ausland|umsatzsteuer ausland|\\bb2b\\b','UStG:4,6a,14a,18a,18e,27a;UStDV:17a,17b,17d',['Innergemeinschaftlich'],['UStG:6a|Buchung: Forderungen an steuerfreie i. g. Lieferungen']],
+['Innergemeinschaftlicher Erwerb','innergemeinschaftliche?r?n? erwerb|erwerbsschwelle|^innergemeinschaftliche?r?$|ust ausland|umsatzsteuer ausland|\\bb2b\\b','UStG:1,1a,1b,3d,15',['Innergemeinschaftlich'],['UStG:1a|Buchung: Wareneingang an Verbindlichkeiten','UStG:1a|Dazu: Vorsteuer aus i. g. Erwerb an Umsatzsteuer aus i. g. Erwerb']],
+['Fernverkauf','fernverkauf|versandhandel|3c\\b|\\bb2c\\b|\\bi?oss\\b|one.?stop','UStG:3c,3,18j,18k,16',['Fernverkauf und OSS']],
+['Reverse Charge','reverse|13b\\b|steuerschuldner','UStG:13b,3a,14a,15',['Reverse Charge']],
 ['Dreiecks- und Reihengeschäft','dreieck|reihengeschäft','UStG:3,25b,18a',['Innergemeinschaftlich']],
-['Zusammenfassende Meldung','zusammenfassende|\\bzm\\b|ust-?id|identifikationsnummer','UStG:18a,18b,18e,27a',['Innergemeinschaftlich'],['Frist: 25. Tag nach Ablauf des Meldezeitraums, an das Bundeszentralamt für Steuern','Bis 50.000 Euro im Quartal ist vierteljährliche Abgabe möglich']],
+['Zusammenfassende Meldung','zusammenfassende|\\bzm\\b|ust-?id|identifikationsnummer','UStG:18a,18b,18e,27a',['Innergemeinschaftlich']],
 ['Rechnungen','rechnung(?!s?abgrenz)|steuerausweis|kleinbetrag|gutschrift','UStG:14,14a,14b,14c;UStDV:31,33,34,35'],
 ['Vorsteuer','vorsteuer','UStG:15,15a;UStDV:35'],
 ['Bemessungsgrundlage Umsatzsteuer','bemessungsgrundlage|entgeltminderung|skonto','UStG:10,11,17'],
@@ -369,6 +383,324 @@ const THEMEN=[
 ['Grundsteuer','grundsteuer','GrStG:2,10,13,15,25,27,28'],
 ['Steuerberatervergütung und Berufsrecht','vergütung|\\bstbvv\\b|gebühr|berufspflicht|verschwiegen','StBVV:4,10,11,13,21,23,24,25,33,34,35;StBerG:3,32,33,57,62'],
 ];
+
+// Kurzfassungen für den Lernzettel, KI-erstellt. Zahlen sind gegen den Gesetzestext abgeglichen (webseite/pruefe_stichpunkte.js).
+// 'Gesetz:Paragraph' gilt immer, 'Gesetz:Paragraph@Thema' nur bei diesem Thema aus der Themenliste.
+const STICHPUNKTE={
+/* ---------- UStG ---------- */
+'UStG:1':['Steuerbar: Leistungen eines Unternehmers im Inland gegen Entgelt, Einfuhr, i. g. Erwerb (Abs. 1)','Geschäftsveräußerung im Ganzen: nicht steuerbar (Abs. 1a)','Inland ohne u. a. Büsingen, Helgoland, Freihäfen (Abs. 2)'],
+'UStG:1@Einfuhr aus dem Drittland':['Einfuhr von Gegenständen ins Inland ist steuerbar (Abs. 1 Nr. 4)','Drittland: alles außerhalb des EU-Gemeinschaftsgebiets (Abs. 2a)'],
+'UStG:1@Innergemeinschaftlicher Erwerb':['I. g. Erwerb im Inland gegen Entgelt ist steuerbar (Abs. 1 Nr. 5)','Gemeinschaftsgebiet: Inland und übrige EU-Staaten (Abs. 2a)'],
+'UStG:1a':['Ware gelangt von einem EU-Staat in einen anderen, Erwerber ist Unternehmer (Abs. 1)','Verbringen eigener Ware ins Inland zählt auch (Abs. 2)','Erwerbsschwelle 12.500 Euro, nur für bestimmte Erwerber (Abs. 3)','Verzicht durch Verwenden der USt-IdNr., bindet 2 Jahre (Abs. 4)'],
+'UStG:1b':['Neues Fahrzeug aus der EU: Auch Privatpersonen versteuern den Erwerb (Abs. 1)','Neu ist ein Landfahrzeug bis 6.000 km oder bis 6 Monate nach Erstzulassung (Abs. 3)'],
+'UStG:2':['Unternehmer: wer gewerblich oder beruflich selbstständig tätig ist (Abs. 1)','Nachhaltig Einnahmen erzielen genügt, Gewinnabsicht nicht nötig (Abs. 1)','Nicht selbstständig: weisungsgebunden Eingegliederte, Organgesellschaft (Abs. 2)'],
+'UStG:2b':['Juristische Personen des öffentlichen Rechts sind bei hoheitlicher Tätigkeit keine Unternehmer (Abs. 1)','Ausnahme: größere Wettbewerbsverzerrungen (Abs. 1)'],
+'UStG:3':['Lieferung: Verfügungsmacht verschaffen (Abs. 1). Sonstige Leistung: alles andere (Abs. 9)','Ort mit Versendung: Beginn (Abs. 6). Ohne: wo die Ware ist (Abs. 7)','Entnahme und private Nutzung sind gleichgestellt (Abs. 1b, 9a)'],
+'UStG:3@Einfuhr aus dem Drittland':['Ware aus dem Drittland, Lieferer schuldet die Einfuhrumsatzsteuer: Ort im Inland (Abs. 8)','Sonst: Ort am Beginn der Beförderung oder Versendung (Abs. 6)'],
+'UStG:3@Fernverkauf':['Unter der Schwelle: Ort bleibt am Beginn der Versendung (Abs. 6)','Online-Marktplatz kann selbst als Lieferer gelten, z. B. Drittlandsware bis 150 Euro (Abs. 3a)'],
+'UStG:3@Dreiecks- und Reihengeschäft':['Reihengeschäft: mehrere Lieferungen, eine Warenbewegung (Abs. 6a)','Nur eine Lieferung ist die bewegte (Abs. 6a)','Lieferungen davor: Ort am Beginn. Danach: Ort am Ende (Abs. 7)'],
+'UStG:3@Unentgeltliche Wertabgaben':['Entnahme, Zuwendung ans Personal, andere Zuwendungen: wie Lieferung (Abs. 1b)','Private Nutzung, unentgeltliche Leistung: wie sonstige Leistung (Abs. 9a)','Bei Gegenständen nur nach Vorsteuerabzug','Ausgenommen: Aufmerksamkeiten, kleine Geschenke, Warenmuster'],
+'UStG:3a':['B2B: Ort am Sitz des Empfängers (Abs. 2)','B2C: Ort am Sitz des Leistenden (Abs. 1)','Grundstück: Lageort (Abs. 3 Nr. 1)','Digitale Leistungen an Privatkunden: Wohnort des Kunden (Abs. 5)'],
+'UStG:3a@Reverse Charge':['B2B: Ort am Sitz des Empfängers (Abs. 2), daher Steuer oft beim Kunden','Ausnahmen prüfen, z. B. Grundstück: Lageort (Abs. 3 Nr. 1)'],
+'UStG:3b':['Personenbeförderung: wo sie bewirkt wird (Abs. 1)','Güterbeförderung an Privatkunden: grundsätzlich nach Strecke (Abs. 1), innerhalb der EU am Beginn (Abs. 3)'],
+'UStG:3c':['I. g. Fernverkauf an Privatkunden: Ort am Ende der Versendung (Abs. 1)','Ausnahme: höchstens 10.000 Euro im Jahr, für alle EU-Staaten zusammen (Abs. 4)','Verzicht auf die Schwelle bindet 2 Jahre (Abs. 4)','Gilt nicht für neue Fahrzeuge und Montagelieferungen (Abs. 5)'],
+'UStG:3d':['Ort des i. g. Erwerbs: Ende der Beförderung oder Versendung','USt-IdNr. eines anderen EU-Staats verwendet: Erwerb gilt auch dort, bis die Besteuerung nachgewiesen ist'],
+'UStG:3e':['Lieferungen und Restaurationsleistungen an Bord innerhalb der EU: Ort ist der Abgangsort'],
+'UStG:4':['Liste der Steuerbefreiungen für steuerbare Umsätze','Mit Vorsteuerabzug: z. B. Ausfuhr und i. g. Lieferung (Nr. 1)','Ohne Vorsteuerabzug: z. B. Kredite (Nr. 8), Vermietung (Nr. 12), Heilbehandlung (Nr. 14)'],
+'UStG:4@Ausfuhr ins Drittland':['Ausfuhrlieferungen sind steuerfrei (Nr. 1 Buchst. a)'],
+'UStG:4@Innergemeinschaftliche Lieferung':['I. g. Lieferungen sind steuerfrei (Nr. 1 Buchst. b)','Befreiung entfällt, wenn die Zusammenfassende Meldung fehlt oder falsch ist'],
+'UStG:4b':['I. g. Erwerb ist steuerfrei, wenn die Lieferung im Inland oder die Einfuhr steuerfrei wäre'],
+'UStG:5':['Einfuhr bestimmter Gegenstände ist steuerfrei, z. B. bei anschließender i. g. Lieferung (Abs. 1 Nr. 3)'],
+'UStG:6':['Verkäufer versendet ins Drittland: Ausfuhrlieferung (Abs. 1 Nr. 1)','Kunde holt ab: nur bei ausländischem Abnehmer (Abs. 1 Nr. 2, Abs. 2)','Touristen: Ausfuhr binnen 3 Monaten, Gesamtwert über 50 Euro (Abs. 3a)','Voraussetzungen nachweisen (Abs. 4)'],
+'UStG:6a':['Vier Voraussetzungen (Abs. 1): Ware gelangt in die übrige EU, Kunde ist erfasster Unternehmer, Erwerb wird dort besteuert, gültige USt-IdNr.','Verbringen eigener Ware zählt auch (Abs. 2)','Nachweis nötig (Abs. 3)','Falsche Kundenangaben: Vertrauensschutz bei kaufmännischer Sorgfalt (Abs. 4)'],
+'UStG:9':['Option: Verzicht auf bestimmte Befreiungen bei Umsatz an Unternehmer (Abs. 1)','Vorteil: Vorsteuerabzug bleibt','Vermietung: nur wenn der Mieter vorsteuerunschädliche Umsätze ausführt (Abs. 2)'],
+'UStG:10':['Bemessungsgrundlage ist das Entgelt ohne Umsatzsteuer (Abs. 1)','Tausch: Wert jeder Leistung ist Entgelt für die andere (Abs. 2)','Wertabgaben: Einkaufspreis, Selbstkosten oder Ausgaben (Abs. 4)','Mindestbemessung bei nahen Angehörigen und Personal (Abs. 5)'],
+'UStG:11':['Bemessungsgrundlage der Einfuhr ist der Zollwert (Abs. 1)','Dazu kommen u. a. Zoll, Verbrauchsteuern und Beförderung bis zum ersten Bestimmungsort (Abs. 3)'],
+'UStG:12':['Regelsteuersatz 19 Prozent (Abs. 1)','Ermäßigt 7 Prozent, z. B. viele Lebensmittel, Bücher, Speisen im Restaurant ohne Getränke (Abs. 2)','0 Prozent für bestimmte Photovoltaikanlagen (Abs. 3)'],
+'UStG:13':['Soll-Versteuerung: Steuer entsteht mit Ablauf des Voranmeldungszeitraums der Leistung (Abs. 1 Nr. 1a)','Anzahlung: schon bei Vereinnahmung','Ist-Versteuerung: mit Vereinnahmung des Entgelts (Abs. 1 Nr. 1b)'],
+'UStG:13b':['Kunde schuldet die Steuer, wenn er Unternehmer ist (Abs. 5)','Leistungen von EU-Unternehmern nach § 3a Abs. 2 (Abs. 1)','Werklieferungen und Leistungen ausländischer Unternehmer (Abs. 2 Nr. 1)','Auch Bauleistungen und Gebäudereinigung unter Voraussetzungen (Abs. 2 Nr. 4, 8)'],
+'UStG:14':['An Unternehmer ist eine Rechnung innerhalb von 6 Monaten auszustellen (Abs. 2)','Pflichtangaben: u. a. Namen, Steuernummer oder USt-IdNr., Datum, Nummer, Menge, Zeitpunkt, Entgelt, Steuersatz (Abs. 4)','Inland B2B: E-Rechnung mit Übergangsregeln (Abs. 1, 2)'],
+'UStG:14a':['I. g. Lieferung: Rechnung bis zum 15. des Folgemonats mit beiden USt-IdNrn. (Abs. 3)','Reverse Charge: Hinweis „Steuerschuldnerschaft des Leistungsempfängers“, kein Steuerausweis (Abs. 5)'],
+'UStG:14a@Innergemeinschaftliche Lieferung':['Rechnung bis zum 15. Tag des Folgemonats (Abs. 3)','USt-IdNr. des Lieferers und des Kunden angeben (Abs. 3)'],
+'UStG:14a@Reverse Charge':['Hinweis „Steuerschuldnerschaft des Leistungsempfängers“ (Abs. 5)','Keine Umsatzsteuer gesondert ausweisen (Abs. 5)'],
+'UStG:14b':['Unternehmer bewahren Rechnungen 8 Jahre auf (Abs. 1)','Privatpersonen bei Leistungen am Grundstück 2 Jahre (Abs. 1)'],
+'UStG:14c':['Zu hoher Steuerausweis: Mehrbetrag wird geschuldet, Berichtigung möglich (Abs. 1)','Unberechtigter Ausweis, z. B. ohne Leistung: ganzer Betrag wird geschuldet (Abs. 2)'],
+'UStG:15':['Abziehbar: Steuer aus Leistungen anderer Unternehmer mit ordnungsgemäßer Rechnung (Abs. 1 Nr. 1)','Auch Einfuhrumsatzsteuer, i. g. Erwerb und § 13b (Abs. 1 Nr. 2 bis 4)','Kein Abzug bei Nutzung unter 10 Prozent für das Unternehmen (Abs. 1)','Ausgeschlossen bei bestimmten steuerfreien Umsätzen (Abs. 2), Ausnahme z. B. Ausfuhr (Abs. 3)'],
+'UStG:15@Einfuhr aus dem Drittland':['Entstandene Einfuhrumsatzsteuer ist als Vorsteuer abziehbar (Abs. 1 Nr. 2)','Voraussetzung: Einfuhr für das eigene Unternehmen'],
+'UStG:15@Innergemeinschaftlicher Erwerb':['Steuer auf den i. g. Erwerb ist zugleich als Vorsteuer abziehbar (Abs. 1 Nr. 3)','Nur wenn der Erwerb im Inland bewirkt wird'],
+'UStG:15@Reverse Charge':['Steuer nach § 13b ist beim Kunden als Vorsteuer abziehbar (Abs. 1 Nr. 4)','Bei vollem Abzug bleibt keine Zahllast'],
+'UStG:15a':['Ändert sich die Nutzung, wird die Vorsteuer berichtigt (Abs. 1)','Zeitraum: 5 Jahre, bei Grundstücken 10 Jahre (Abs. 1)'],
+'UStG:16':['Besteuerungszeitraum ist das Kalenderjahr (Abs. 1)','Umsatzsteuer minus Vorsteuer ergibt die Zahllast (Abs. 2)'],
+'UStG:16@Fernverkauf':['OSS: Besteuerungszeitraum ist das Kalendervierteljahr (Abs. 1d)','IOSS: Besteuerungszeitraum ist der Kalendermonat (Abs. 1e)'],
+'UStG:17':['Ändert sich das Entgelt (Skonto, Rabatt), werden Umsatzsteuer und Vorsteuer berichtigt (Abs. 1)','Gilt auch bei Forderungsausfall und Rückgängigmachung (Abs. 2)'],
+'UStG:18':['Voranmeldung bis zum 10. Tag nach Ablauf des Zeitraums (Abs. 1)','Grundsatz vierteljährlich, über 9.000 Euro Vorjahressteuer monatlich (Abs. 2)','Bis 2.000 Euro ist eine Befreiung möglich (Abs. 2)','Dazu die Jahreserklärung (Abs. 3)'],
+'UStG:18a':['Meldung von i. g. Lieferungen und B2B-Leistungen an das Bundeszentralamt für Steuern (Abs. 1, 2)','Frist: 25. Tag nach Ablauf des Meldezeitraums (Abs. 1)','Bis 50.000 Euro im Quartal vierteljährlich möglich (Abs. 1)','Inhalt: USt-IdNr. des Kunden und Summe je Kunde (Abs. 7)'],
+'UStG:18a@Dreiecks- und Reihengeschäft':['Lieferungen im Dreiecksgeschäft gehören in die Zusammenfassende Meldung (Abs. 1)','Mit USt-IdNr. des letzten Abnehmers und Hinweis auf das Dreiecksgeschäft (Abs. 7 Nr. 4)'],
+'UStG:18b':['I. g. Lieferungen und B2B-Leistungen in die EU gehören gesondert in Voranmeldung und Jahreserklärung'],
+'UStG:18e':['Bundeszentralamt für Steuern bestätigt auf Anfrage die USt-IdNr. des Kunden','Wichtig als Absicherung bei i. g. Lieferungen'],
+'UStG:18j':['OSS-Verfahren für i. g. Fernverkäufe und Leistungen an Privatkunden in anderen EU-Staaten (Abs. 1)','Anmeldung in Deutschland beim Bundeszentralamt für Steuern (Abs. 1)','Erklärung und Zahlung binnen 1 Monat nach dem Quartal (Abs. 4)'],
+'UStG:18k':['IOSS-Verfahren für Fernverkäufe aus dem Drittland bis 150 Euro Sachwert (Abs. 1)','Nicht für verbrauchsteuerpflichtige Waren (Abs. 1)','Erklärung und Zahlung binnen 1 Monat nach dem Kalendermonat (Abs. 4)'],
+'UStG:19':['Umsätze sind steuerfrei, wenn Vorjahr bis 25.000 Euro und laufendes Jahr bis 100.000 Euro (Abs. 1)','Kein Vorsteuerabzug, kein Steuerausweis','Verzicht bindet 5 Jahre (Abs. 3)'],
+'UStG:19a':['Meldeverfahren, um die Kleinunternehmerregelung in anderen EU-Staaten zu nutzen (Abs. 1)','EU-weiter Jahresumsatz höchstens 100.000 Euro (Abs. 1)'],
+'UStG:20':['Ist-Versteuerung auf Antrag: Steuer erst bei Zahlungseingang','Bis 800.000 Euro Vorjahresumsatz, ohne Buchführungspflicht oder als Freiberufler'],
+'UStG:21':['Einfuhrumsatzsteuer gilt als Verbrauchsteuer (Abs. 1)','Zollvorschriften gelten entsprechend (Abs. 2)','Zahlungsaufschub: fällig am 26. des zweiten Folgemonats (Abs. 3a)'],
+'UStG:21a':['Vereinfachte Einfuhr für Sendungen bis 150 Euro, wenn kein IOSS genutzt wird (Abs. 1)','Paketdienst meldet und zieht die Steuer beim Empfänger ein'],
+'UStG:25a':['Wiederverkäufer versteuert nur die Differenz aus Verkaufs- und Einkaufspreis (Abs. 3)','Ware wurde ohne Vorsteuerabzug gekauft, z. B. von Privat (Abs. 1)','Kein Steuerausweis in der Rechnung (Abs. 6)'],
+'UStG:25b':['Drei Unternehmer aus drei EU-Staaten, Ware geht direkt vom ersten zum letzten (Abs. 1)','Letzter Abnehmer schuldet die Steuer (Abs. 2)','Erwerb des mittleren Unternehmers gilt als besteuert (Abs. 3)'],
+'UStG:27a':['USt-IdNr. gibt es auf Antrag beim Bundeszentralamt für Steuern (Abs. 1)','Nötig für i. g. Handel'],
+/* ---------- UStDV ---------- */
+'UStDV:8':['Ausfuhr muss durch Belege nachgewiesen werden (Abs. 1)','Nachweis eindeutig und leicht nachprüfbar (Abs. 1)'],
+'UStDV:9':['Selbst befördert: elektronischer Ausgangsvermerk des Zolls (Abs. 1)'],
+'UStDV:10':['Durch Spedition oder Post versendet: Ausgangsvermerk, ersatzweise z. B. Frachtbrief (Abs. 1, 2)'],
+'UStDV:13':['Ausfuhr auch in der Buchführung nachweisen (Abs. 1)','U. a. Ware, Kunde, Tag, Entgelt, Tag der Ausfuhr (Abs. 2)'],
+'UStDV:17a':['Zwei einander nicht widersprechende Belege: Ankunft in der EU wird vermutet (Abs. 1, 2)','Finanzamt kann die Vermutung widerlegen (Abs. 3)'],
+'UStDV:17b':['Nachweis, dass die Ware im anderen EU-Staat angekommen ist (Abs. 1)','Üblich: Gelangensbestätigung des Kunden (Abs. 2)','Alternativ z. B. Frachtbrief oder Bescheinigung der Spedition (Abs. 3)'],
+'UStDV:17d':['Buchmäßiger Nachweis mit USt-IdNr. des Kunden (Abs. 1)','U. a. Kunde, Ware, Tag, Entgelt, Bestimmungsort (Abs. 2)'],
+'UStDV:31':['Rechnung darf aus mehreren Dokumenten bestehen (Abs. 1)','Unvollständige Rechnungen können berichtigt werden (Abs. 5)'],
+'UStDV:33':['Kleinbetragsrechnung bis 250 Euro Gesamtbetrag','Es reichen Aussteller, Datum, Menge und Art, Bruttobetrag und Steuersatz'],
+'UStDV:34':['Fahrausweise gelten mit wenigen Angaben als Rechnung (Abs. 1)'],
+'UStDV:34a':['Kleinunternehmer: vereinfachte Rechnung mit Hinweis auf die Steuerbefreiung'],
+'UStDV:35':['Vorsteuer aus Kleinbetragsrechnungen: selbst in Entgelt und Steuer aufteilen (Abs. 1)','Gilt entsprechend für Fahrausweise (Abs. 2)'],
+'UStDV:46':['Dauerfristverlängerung: Voranmeldung 1 Monat später, auf Antrag'],
+'UStDV:47':['Monatszahler leisten dafür eine Sondervorauszahlung: 1/11 der Vorauszahlungen des Vorjahres (Abs. 1)'],
+'UStDV:48':['Antrag auf Fristverlängerung elektronisch stellen (Abs. 1)','Sondervorauszahlung selbst berechnen, anmelden und zahlen (Abs. 2)'],
+/* ---------- EStG ---------- */
+'EStG:1':['Unbeschränkt steuerpflichtig: Wohnsitz oder gewöhnlicher Aufenthalt im Inland (Abs. 1)','Auf Antrag auch Grenzpendler (Abs. 3)','Beschränkt steuerpflichtig: nur mit inländischen Einkünften (Abs. 4)'],
+'EStG:1a':['EU- und EWR-Bürger: Familienvorteile wie Zusammenveranlagung auch bei Angehörigen in der EU (Abs. 1)'],
+'EStG:2':['Sieben Einkunftsarten (Abs. 1)','Gewinn bei Land- und Forstwirtschaft, Gewerbe, selbständiger Arbeit, sonst Überschuss (Abs. 2)','Schema: Summe der Einkünfte, Gesamtbetrag, Einkommen, zu versteuerndes Einkommen (Abs. 3 bis 5)'],
+'EStG:3':['Liste steuerfreier Einnahmen, nach Nummern geordnet','Beispiele: Arbeitslosengeld (Nr. 2), Reisekostenersatz (Nr. 16), Übungsleiter (Nr. 26), Ehrenamt (Nr. 26a)','Manche erhöhen trotzdem den Steuersatz (§ 32b)'],
+'EStG:4':['Gewinn: Betriebsvermögensvergleich plus Entnahmen minus Einlagen (Abs. 1)','Einnahmen-Überschuss-Rechnung ohne Buchführungspflicht (Abs. 3)','Betriebsausgaben: durch den Betrieb veranlasst (Abs. 4)','Beschränkt abziehbar: Geschenke bis 50 Euro, Bewirtung 70 Prozent (Abs. 5)'],
+'EStG:4@Werbungskosten':['Abzugsverbote gelten auch für Werbungskosten (über § 9 Abs. 5)','Arbeitszimmer als Mittelpunkt: Kosten oder pauschal 1.260 Euro (Abs. 5 Nr. 6b)','Homeoffice: 6 Euro am Tag, höchstens 1.260 Euro (Abs. 5 Nr. 6c)'],
+'EStG:4a':['Gewinn wird für das Wirtschaftsjahr ermittelt (Abs. 1)','Abweichendes Wirtschaftsjahr nur bei eingetragener Firma und mit Zustimmung (Abs. 1)'],
+'EStG:4h':['Zinsschranke: Zinsen nur begrenzt abziehbar, grundsätzlich 30 Prozent des steuerlichen EBITDA (Abs. 1)','Freigrenze 3 Millionen Euro Nettozinsaufwand (Abs. 2)'],
+'EStG:5':['Buchführungspflichtige Gewerbetreibende bilanzieren nach Handelsrecht (Abs. 1)','Maßgeblichkeit, außer bei steuerlichem Wahlrecht (Abs. 1)','Selbst geschaffene immaterielle Anlagegüter: kein Ansatz (Abs. 2)'],
+'EStG:6':['Ansatz mit Anschaffungs- oder Herstellungskosten minus AfA (Abs. 1)','GWG bis 800 Euro sofort abziehbar (Abs. 2)','Sammelposten über 250 bis 1.000 Euro, auf 5 Jahre (Abs. 2a)','Privatnutzung Pkw: 1 Prozent vom Listenpreis im Monat (Abs. 1 Nr. 4)'],
+'EStG:7':['Linear: Kosten verteilt auf die Nutzungsdauer (Abs. 1)','Im ersten Jahr nur anteilig nach Monaten (Abs. 1)','Degressiv nur für bestimmte Anschaffungszeiträume (Abs. 2)','Gebäude: feste Prozentsätze (Abs. 4)'],
+'EStG:7a':['Gemeinsame Regeln für erhöhte Absetzungen und Sonderabschreibungen','Neben Sonderabschreibungen läuft die lineare AfA weiter (Abs. 4)'],
+'EStG:7b':['Neue Mietwohnungen: Sonder-AfA im ersten und den 3 folgenden Jahren (Abs. 1)','Bis zu 5 Prozent jährlich (Abs. 1)','Baukostengrenze je Quadratmeter beachten (Abs. 2)'],
+'EStG:7g':['Investitionsabzugsbetrag: bis 50 Prozent künftiger Anschaffungskosten vorab abziehen (Abs. 1)','Gewinngrenze 200.000 Euro (Abs. 1)','Sonder-AfA bis 40 Prozent zusätzlich (Abs. 5)'],
+'EStG:8':['Einnahmen: Güter in Geld oder Geldeswert (Abs. 1)','Sachbezüge: Freigrenze 50 Euro im Monat (Abs. 2)','Dienstwagen: 1-Prozent-Regel oder Fahrtenbuch (Abs. 2)','Personalrabatt: 1.080 Euro im Jahr steuerfrei (Abs. 3)'],
+'EStG:9':['Aufwendungen, um Einnahmen zu erwerben, zu sichern, zu erhalten (Abs. 1)','Entfernungspauschale 0,38 Euro je km, ohne eigenes Auto höchstens 4.500 Euro (Abs. 1 Nr. 4)','Doppelte Haushaltsführung: Unterkunft bis 1.000 Euro im Monat (Abs. 1 Nr. 5)','Verpflegung: 28 Euro voller Tag, 14 Euro An- und Abreise (Abs. 4a)'],
+'EStG:9a':['Arbeitnehmer-Pauschbetrag: 1.230 Euro','Bei Versorgungsbezügen und Renten: 102 Euro','Höhere Kosten nur mit Nachweis'],
+'EStG:10':['Altersvorsorge: bis zum Höchstbetrag zu 100 Prozent (Abs. 1 Nr. 2, Abs. 3)','Basis-Krankenversicherung und Pflege voll (Abs. 1 Nr. 3), Sonstiges bis 1.900 oder 2.800 Euro (Abs. 4)','Kinderbetreuung: 80 Prozent, höchstens 4.800 Euro je Kind (Abs. 1 Nr. 5)','Eigene Erstausbildung bis 6.000 Euro (Abs. 1 Nr. 7)'],
+'EStG:10a':['Riester-Beiträge: bis 2.100 Euro als Sonderausgaben (Abs. 1)','Finanzamt prüft, ob Abzug oder Zulage günstiger ist (Abs. 2)'],
+'EStG:10b':['Spenden: bis 20 Prozent des Gesamtbetrags der Einkünfte (Abs. 1)','Zuwendungsbestätigung nötig','Parteispenden: zuerst § 34g, der Rest hier begrenzt (Abs. 2)'],
+'EStG:10c':['Sonderausgaben-Pauschbetrag 36 Euro, bei Zusammenveranlagung doppelt'],
+'EStG:12':['Nicht abziehbar: Kosten der privaten Lebensführung (Nr. 1)','Auch nicht: freiwillige Zuwendungen, Einkommensteuer, Geldstrafen (Nr. 2 bis 4)'],
+'EStG:13':['Einkünfte aus Land- und Forstwirtschaft, z. B. Ackerbau, Weinbau, Tierhaltung (Abs. 1)','Freibetrag 900 Euro bei Summe der Einkünfte bis 30.700 Euro (Abs. 3)'],
+'EStG:15':['Einkünfte aus Gewerbebetrieb und Mitunternehmerschaft (Abs. 1)','Merkmale: selbständig, nachhaltig, Gewinnabsicht, Beteiligung am Markt (Abs. 2)','Gewerblich geprägte Personengesellschaft (Abs. 3)'],
+'EStG:16':['Verkauf oder Aufgabe des ganzen Betriebs, Teilbetriebs oder Mitunternehmeranteils (Abs. 1, 3)','Freibetrag 45.000 Euro ab 55 Jahren oder bei Berufsunfähigkeit, einmal im Leben (Abs. 4)','Freibetrag schmilzt ab 136.000 Euro Gewinn (Abs. 4)'],
+'EStG:17':['Verkauf von Anteilen an Kapitalgesellschaften im Privatvermögen (Abs. 1)','Beteiligung mindestens 1 Prozent in den letzten 5 Jahren (Abs. 1)','Freibetrag 9.060 Euro, anteilig (Abs. 3)'],
+'EStG:18':['Freiberufler (Abs. 1 Nr. 1), z. B. Ärzte, Rechtsanwälte, Steuerberater, Künstler','Sonstige selbständige Arbeit, z. B. Aufsichtsrat (Abs. 1 Nr. 3)','Mitarbeiter schaden nicht, wenn man leitend und eigenverantwortlich tätig ist'],
+'EStG:19':['Gehälter, Löhne, Tantiemen und andere Bezüge aus dem Dienstverhältnis (Abs. 1)','Betriebsfeier: 110 Euro Freibetrag je Veranstaltung (Abs. 1 Nr. 1a)','Pensionen: Versorgungsfreibetrag je nach Beginn (Abs. 2)'],
+'EStG:20':['Dividenden, Zinsen, stille Gesellschaft u. a. (Abs. 1)','Gewinne aus dem Verkauf von Aktien und Wertpapieren (Abs. 2)','Sparer-Pauschbetrag 1.000 Euro, zusammen 2.000 Euro (Abs. 9)','Keine tatsächlichen Werbungskosten (Abs. 9)'],
+'EStG:21':['Einkünfte aus Vermietung und Verpachtung, vor allem von Immobilien (Abs. 1)','Verbilligte Miete: ab 66 Prozent der ortsüblichen Miete voller Kostenabzug (Abs. 2)','Unter 50 Prozent nur anteilig (Abs. 2)'],
+'EStG:22':['Renten: steuerpflichtiger Teil richtet sich nach dem Rentenbeginn (Nr. 1)','Private Veräußerungsgeschäfte (Nr. 2)','Sonstige Leistungen: unter 256 Euro im Jahr steuerfrei (Nr. 3)'],
+'EStG:23':['Grundstücke: Verkauf innerhalb von 10 Jahren (Abs. 1 Nr. 1)','Ausnahme: selbst bewohnt (Abs. 1 Nr. 1)','Andere Wirtschaftsgüter: innerhalb von 1 Jahr (Abs. 1 Nr. 2)','Freigrenze: unter 1.000 Euro Gesamtgewinn im Jahr (Abs. 3)'],
+'EStG:24b':['Entlastungsbetrag für Alleinerziehende: 4.260 Euro (Abs. 2)','Für jedes weitere Kind 240 Euro mehr (Abs. 2)','Keine Haushaltsgemeinschaft mit anderen Erwachsenen (Abs. 3)'],
+'EStG:25':['Veranlagung nach Ablauf des Kalenderjahres (Abs. 1)','Steuererklärung grundsätzlich elektronisch bei Gewinneinkünften (Abs. 4)'],
+'EStG:26':['Ehegatten wählen Einzel- oder Zusammenveranlagung (Abs. 1)','Voraussetzung: beide unbeschränkt steuerpflichtig, nicht dauernd getrennt (Abs. 1)','Ohne Erklärung: Zusammenveranlagung (Abs. 3)'],
+'EStG:26a':['Jeder versteuert eigene Einkünfte (Abs. 1)','Sonderausgaben u. a. bei dem, der sie getragen hat, auf Antrag je zur Hälfte (Abs. 2)'],
+'EStG:26b':['Einkünfte werden getrennt ermittelt und dann zusammengerechnet','Ehegatten gelten danach als ein Steuerpflichtiger'],
+'EStG:31':['Existenzminimum des Kindes: über Freibeträge oder Kindergeld freigestellt','Finanzamt prüft bei der Veranlagung, was günstiger ist'],
+'EStG:32':['Kinder bis 18 immer, bis 25 z. B. in Ausbildung (Abs. 3, 4)','Kinderfreibetrag 3.414 Euro plus 1.464 Euro je Elternteil (Abs. 6)','Bei Zusammenveranlagung doppelt (Abs. 6)'],
+'EStG:32a':['Grundfreibetrag 12.348 Euro ab 2026 (Abs. 1)','Steigender Tarif, 42 Prozent ab 69.879 Euro, 45 Prozent ab 277.826 Euro (Abs. 1)','Splitting: Steuer auf das halbe Einkommen mal zwei (Abs. 5)'],
+'EStG:32b':['Bestimmte steuerfreie Leistungen erhöhen den Steuersatz, z. B. Arbeitslosengeld, Elterngeld (Abs. 1)','Die Leistungen selbst bleiben steuerfrei','Besonderer Steuersatz auf das übrige Einkommen (Abs. 2)'],
+'EStG:32d':['Abgeltungsteuer: 25 Prozent auf Kapitaleinkünfte (Abs. 1)','Ausnahmen, z. B. bestimmte Darlehen zwischen nahestehenden Personen (Abs. 2)','Günstigerprüfung auf Antrag (Abs. 6)'],
+'EStG:33':['Zwangsläufige, höhere Aufwendungen als bei der Mehrheit, z. B. Krankheit (Abs. 1, 2)','Nur über der zumutbaren Belastung, je nach Einkünften, Familienstand und Kindern (Abs. 3)','Fahrten bei Behinderung: 900 oder 4.500 Euro pauschal (Abs. 2a)'],
+'EStG:33a':['Unterhalt an Unterhaltsberechtigte: bis zum Grundfreibetrag (Abs. 1)','Eigene Einkünfte über 624 Euro mindern den Betrag (Abs. 1)','Volljähriges Kind in Ausbildung, auswärts wohnend: 1.200 Euro (Abs. 2)'],
+'EStG:33b':['Behinderung: Pauschbetrag ab Grad 20, von 384 bis 2.840 Euro (Abs. 3)','Hilflose, Blinde und Taubblinde: 7.400 Euro (Abs. 3)','Hinterbliebene 370 Euro (Abs. 4)','Pflege: 600, 1.100 oder 1.800 Euro je nach Pflegegrad (Abs. 6)'],
+'EStG:35':['Gewerbesteuer wird auf die Einkommensteuer angerechnet: 4,0-Faches des Messbetrags (Abs. 1)','Höchstens die tatsächlich gezahlte Gewerbesteuer (Abs. 1)'],
+'EStG:35a':['Minijob im Haushalt: 20 Prozent, höchstens 510 Euro (Abs. 1)','Haushaltsnahe Dienstleistungen: 20 Prozent, höchstens 4.000 Euro (Abs. 2)','Handwerker: 20 Prozent der Arbeitskosten, höchstens 1.200 Euro (Abs. 3)','Rechnung und Überweisung nötig (Abs. 5)'],
+'EStG:35c':['Energetische Sanierung des selbst bewohnten Hauses, älter als 10 Jahre (Abs. 1)','20 Prozent über drei Jahre: 7, 7 und 6 Prozent (Abs. 1)','Höchstens 40.000 Euro je Objekt (Abs. 1)'],
+'EStG:36':['Einkommensteuer entsteht mit Ablauf des Veranlagungszeitraums (Abs. 1)','Angerechnet: Vorauszahlungen, Lohnsteuer, Kapitalertragsteuer (Abs. 2)','Nachzahlung fällig 1 Monat nach Bekanntgabe (Abs. 4)'],
+'EStG:37':['Vorauszahlungen am 10. März, 10. Juni, 10. September, 10. Dezember (Abs. 1)','Nach der letzten Veranlagung bemessen (Abs. 3)','Nur ab 400 Euro im Jahr und 100 Euro je Termin (Abs. 5)'],
+'EStG:38':['Lohnsteuer: Arbeitgeber zieht sie vom Arbeitslohn ab (Abs. 1, 3)','Arbeitnehmer ist Schuldner, sie entsteht bei Zufluss (Abs. 2)'],
+'EStG:38a':['Jahreslohnsteuer bemisst sich nach dem Jahresarbeitslohn (Abs. 1)','Monatlich wird auf das Jahr hochgerechnet (Abs. 3)'],
+'EStG:38b':['I: ledig, II: alleinerziehend, III: verheiratet, höherer Lohn, V: der andere Ehegatte (Abs. 1)','IV: beide Ehegatten ähnlich, VI: zweites Dienstverhältnis (Abs. 1)'],
+'EStG:39':['Lohnsteuerabzugsmerkmale: Steuerklasse, Kinderfreibeträge, Freibeträge (Abs. 4)','Änderungen der Verhältnisse mitteilen (Abs. 5)'],
+'EStG:39a':['Freibetrag auf Antrag, z. B. für hohe Werbungskosten (Abs. 1)','Manche Posten erst ab 600 Euro Summe (Abs. 2)'],
+'EStG:39b':['So berechnet der Arbeitgeber die Lohnsteuer (Abs. 2)','Sonstige Bezüge, z. B. Weihnachtsgeld: über den Jahresarbeitslohn (Abs. 3)'],
+'EStG:39e':['ELStAM: elektronische Lohnsteuerabzugsmerkmale (Abs. 1, 3)','Arbeitgeber ruft sie mit Steuer-ID und Geburtsdatum ab (Abs. 4)'],
+'EStG:40':['Pauschalierung mit 25 Prozent, z. B. Betriebsfeiern, Erholungsbeihilfen (Abs. 2)','Fahrten zur Arbeit: 15 Prozent (Abs. 2)','Arbeitgeber übernimmt die Steuer (Abs. 3)'],
+'EStG:40a':['Minijob mit pauschaler Rentenversicherung: 2 Prozent (Abs. 2)','Kurzfristige Beschäftigung: 25 Prozent (Abs. 1)','Geringfügig ohne pauschale Rentenversicherung: 20 Prozent (Abs. 2a)'],
+'EStG:40b':['Pauschalierung für bestimmte Zukunftssicherung, z. B. Gruppenunfallversicherung (Abs. 3)','Pauschalsteuersatz 20 Prozent'],
+'EStG:41a':['Lohnsteuer-Anmeldung bis zum 10. Tag nach Ablauf des Zeitraums (Abs. 1)','Grundsatz monatlich (Abs. 2)','Vierteljährlich über 1.080 bis 5.000 Euro, jährlich bis 1.080 Euro Vorjahressteuer (Abs. 2)'],
+'EStG:42b':['Jahresausgleich durch den Arbeitgeber bei ganzjähriger Beschäftigung (Abs. 1)','Pflicht ab 10 Arbeitnehmern (Abs. 1)'],
+'EStG:43':['Kapitalertragsteuer wird direkt an der Quelle einbehalten, z. B. von der Bank (Abs. 1)','Damit ist die Einkommensteuer in der Regel abgegolten (Abs. 5)'],
+'EStG:43a':['Kapitalertragsteuer 25 Prozent (Abs. 1)','Bank verrechnet Verluste, Bescheinigung auf Antrag (Abs. 3)'],
+'EStG:44a':['Kein Steuerabzug mit Freistellungsauftrag bis zum Sparer-Pauschbetrag (Abs. 1, 2)','Oder mit Nichtveranlagungs-Bescheinigung (Abs. 2)'],
+'EStG:46':['Arbeitnehmer werden nur in bestimmten Fällen veranlagt (Abs. 2)','Pflicht z. B. bei Nebeneinkünften oder Lohnersatz über 410 Euro, Steuerklassen III und V','Sonst Antragsveranlagung (Abs. 2 Nr. 8)'],
+'EStG:62':['Kindergeld bei Wohnsitz oder gewöhnlichem Aufenthalt im Inland (Abs. 1)','Besondere Regeln für Personen aus der EU und Drittstaaten (Abs. 1a, 2)'],
+'EStG:63':['Berücksichtigt: eigene Kinder, Kinder des Ehegatten im Haushalt, Enkel im Haushalt (Abs. 1)'],
+'EStG:66':['Kindergeld 259 Euro je Kind im Monat (Abs. 1)'],
+/* ---------- EStDV, LStDV, InvStG, SolzG ---------- */
+'EStDV:50':['Spenden: Zuwendungsbestätigung nach amtlichem Muster (Abs. 1)','Bis 300 Euro genügt der Zahlungsbeleg (Abs. 4)'],
+'EStDV:64':['Krankheitskosten: ärztliche oder heilpraktische Verordnung (Abs. 1 Nr. 1)','Manches nur mit amtsärztlichem Gutachten vor der Behandlung, z. B. Kur (Abs. 1 Nr. 2)'],
+'EStDV:65':['Behinderung nachweisen: Ausweis oder Bescheid (Abs. 1)','Hilflosigkeit: auch durch Bescheid über Pflegegrad 4 oder 5 (Abs. 2)'],
+'EStDV:11c':['Nutzungsdauer von Gebäuden und Beginn der AfA (Abs. 1)','Nach nachträglicher Wertminderung neue Bemessung (Abs. 2)'],
+'EStDV:55':['Ertragsanteil von Leibrenten in besonderen Fällen, z. B. vor 1955 begonnen oder abgekürzt'],
+'EStDV:56':['Wer eine Einkommensteuererklärung abgeben muss','Maßstab ist vor allem der Gesamtbetrag der Einkünfte über dem Grundfreibetrag'],
+'LStDV:1':['Arbeitnehmer: schuldet dem Arbeitgeber seine Arbeitskraft (Abs. 2)','Kennzeichen: Weisungen, Eingliederung in den Betrieb (Abs. 2)','Selbstständig Tätige sind keine Arbeitnehmer (Abs. 3)'],
+'LStDV:2':['Arbeitslohn: alle Einnahmen aus dem Dienstverhältnis (Abs. 1)','Bezeichnung und Form sind egal (Abs. 1)'],
+'LStDV:4':['Lohnkonto für jeden Arbeitnehmer mit Stammdaten (Abs. 1)','Bei jeder Zahlung: Tag, Lohn, Sachbezüge, steuerfreie Bezüge, Lohnsteuer (Abs. 2)'],
+'InvStG:16':['Erträge aus Fonds: Ausschüttungen, Vorabpauschale, Veräußerungsgewinne (Abs. 1)'],
+'InvStG:18':['Vorabpauschale: Mindestbesteuerung, wenn der Fonds wenig ausschüttet (Abs. 1)','Basisertrag: Rücknahmepreis mal 70 Prozent des Basiszinses (Abs. 1)','Gilt als zugeflossen am ersten Werktag des Folgejahres (Abs. 3)'],
+'InvStG:20':['Teilfreistellung für Privatanleger','Aktienfonds 30 Prozent (Abs. 1), Immobilienfonds 60 Prozent, Auslands-Immobilienfonds 80 Prozent (Abs. 3)'],
+'SolzG:1':['Ergänzungsabgabe zur Einkommen- und Körperschaftsteuer (Abs. 1)'],
+'SolzG:3':['Bemessungsgrundlage ist die festgesetzte Einkommensteuer, Kinderfreibeträge werden immer abgezogen (Abs. 1, 2)','Freigrenze: 20.350 Euro, bei Splitting 40.700 Euro Steuer (Abs. 3)'],
+'SolzG:4':['5,5 Prozent der Bemessungsgrundlage','Milderungszone: höchstens 11,9 Prozent des Betrags über der Freigrenze'],
+/* ---------- AO ---------- */
+'AO:8':['Wohnsitz: Wohnung innehaben und erkennbar beibehalten und benutzen'],
+'AO:9':['Gewöhnlicher Aufenthalt: nicht nur vorübergehend','Immer bei mehr als 6 Monaten zusammenhängend'],
+'AO:16':['Sachliche Zuständigkeit richtet sich nach dem Finanzverwaltungsgesetz'],
+'AO:17':['Örtliche Zuständigkeit nach den folgenden Vorschriften, wenn nichts anderes bestimmt ist'],
+'AO:18':['Gesonderte Feststellung: z. B. Betriebsfinanzamt bei Gewerbe, Lagefinanzamt bei Grundstücken (Abs. 1)'],
+'AO:19':['Natürliche Personen: Wohnsitzfinanzamt (Abs. 1)','Mehrere Wohnsitze: wo man sich vorwiegend aufhält (Abs. 1)'],
+'AO:20':['Körperschaften: Finanzamt am Ort der Geschäftsleitung (Abs. 1)','Ersatzweise am Sitz (Abs. 2)'],
+'AO:30':['Amtsträger müssen das Steuergeheimnis wahren (Abs. 1)','Geschützt: Daten aus Verfahren und Betriebsgeheimnisse (Abs. 2)','Offenbarung nur in geregelten Fällen, z. B. mit Zustimmung (Abs. 4)'],
+'AO:108':['Fristen nach dem BGB (Abs. 1)','Ende auf Samstag, Sonntag oder Feiertag: nächster Werktag (Abs. 3)'],
+'AO:109':['Behördliche Fristen und Erklärungsfristen können verlängert werden (Abs. 1)','Mit Steuerberater: nach langer Frist nur ohne Verschulden (Abs. 2)'],
+'AO:110':['Gesetzliche Frist ohne Verschulden versäumt: Wiedereinsetzung (Abs. 1)','Antrag binnen 1 Monat nach Wegfall des Hindernisses (Abs. 2)','Nach 1 Jahr grundsätzlich ausgeschlossen (Abs. 3)','Verschulden des Vertreters zählt mit (Abs. 1)'],
+'AO:118':['Verwaltungsakt: Regelung einer Behörde im Einzelfall mit Außenwirkung','Beispiel: Steuerbescheid'],
+'AO:119':['Inhaltlich hinreichend bestimmt (Abs. 1)','Schriftlich, elektronisch, mündlich oder anders möglich (Abs. 2)','Behörde muss erkennbar sein (Abs. 3)'],
+'AO:121':['Schriftliche Verwaltungsakte begründen, soweit zum Verständnis nötig (Abs. 1)','Ausnahmen, z. B. wenn einer Erklärung gefolgt wird (Abs. 2)'],
+'AO:122':['Bekanntgabe an den Betroffenen oder Bevollmächtigten (Abs. 1)','Brief im Inland: gilt am 4. Tag nach Aufgabe zur Post als bekannt gegeben (Abs. 2)','Nicht, wenn er später oder gar nicht ankam. Im Zweifel beweist es das Finanzamt (Abs. 2)'],
+'AO:122a':['Bekanntgabe durch Bereitstellung zum Datenabruf','Gilt am 4. Tag nach der Bereitstellung als bekannt gegeben'],
+'AO:124':['Wirksam mit Bekanntgabe, mit dem bekannt gegebenen Inhalt (Abs. 1)','Bleibt wirksam bis zu Aufhebung oder Erledigung (Abs. 2)','Nichtiger Verwaltungsakt: unwirksam (Abs. 3)'],
+'AO:125':['Nichtig bei besonders schwerem und offenkundigem Fehler (Abs. 1)','Z. B. ausstellende Behörde nicht erkennbar (Abs. 2)'],
+'AO:129':['Schreibfehler, Rechenfehler und ähnliche offenbare Unrichtigkeiten des Finanzamts','Jederzeit berichtigen, innerhalb der Festsetzungsfrist'],
+'AO:140':['Buchführungspflicht aus anderen Gesetzen (z. B. HGB) gilt auch steuerlich'],
+'AO:141':['Gewerbetreibende, Land- und Forstwirte: über 800.000 Euro Umsatz oder 80.000 Euro Gewinn (Abs. 1)','Beginn erst im Wirtschaftsjahr nach Mitteilung des Finanzamts (Abs. 2)','Nicht für Freiberufler'],
+'AO:145':['Ein Dritter muss sich in angemessener Zeit einen Überblick verschaffen können (Abs. 1)','Geschäftsvorfälle nachvollziehbar von Entstehung bis Abwicklung (Abs. 1)'],
+'AO:146':['Einzeln, vollständig, richtig, zeitgerecht, geordnet (Abs. 1)','Kasse täglich festhalten (Abs. 1)','Änderungen müssen erkennbar bleiben (Abs. 4)'],
+'AO:146a':['Elektronische Kassen brauchen eine zertifizierte Sicherheitseinrichtung (Abs. 1)','Belegausgabepflicht (Abs. 2)','Kassen binnen 1 Monat dem Finanzamt melden (Abs. 4)'],
+'AO:147':['Bücher, Inventare, Jahresabschlüsse: 10 Jahre (Abs. 3)','Buchungsbelege: 8 Jahre (Abs. 3)','Geschäftsbriefe und Sonstiges: 6 Jahre (Abs. 3)','Beginn mit Schluss des Kalenderjahres (Abs. 4)'],
+'AO:149':['Abgabe spätestens 7 Monate nach Ablauf des Kalenderjahres (Abs. 2)','Mit Steuerberater: bis Ende Februar des zweiten Folgejahres (Abs. 3)','Finanzamt kann früher anfordern (Abs. 4)'],
+'AO:150':['Nach amtlichem Vordruck oder elektronisch (Abs. 1)','Angaben wahrheitsgemäß nach bestem Wissen und Gewissen (Abs. 2)'],
+'AO:152':['Bei verspäteter Abgabe möglich (Abs. 1), nach 14 Monaten grundsätzlich Pflicht (Abs. 2)','0,25 Prozent der Nachzahlung, mindestens 25 Euro je angefangenen Monat (Abs. 5)','Höchstens 25.000 Euro (Abs. 10)'],
+'AO:164':['Festsetzung unter Vorbehalt der Nachprüfung ohne Begründung (Abs. 1)','Bescheid jederzeit voll änderbar (Abs. 2)','Entfällt mit Ablauf der Festsetzungsfrist (Abs. 4)','Steueranmeldung steht automatisch unter Vorbehalt (§ 168)'],
+'AO:165':['Vorläufig, soweit etwas ungewiss ist (Abs. 1)','Umfang und Grund angeben (Abs. 1)','Nur in diesem Punkt änderbar (Abs. 2)'],
+'AO:169':['Nach Ablauf der Festsetzungsfrist keine Festsetzung oder Änderung mehr (Abs. 1)','Regelfall 4 Jahre, Verbrauchsteuern 1 Jahr (Abs. 2)','Leichtfertig 5 Jahre, Hinterziehung 10 Jahre (Abs. 2)'],
+'AO:170':['Beginn: Ablauf des Jahres, in dem die Steuer entstanden ist (Abs. 1)','Bei Erklärungspflicht: Ablauf des Jahres der Abgabe, spätestens nach 3 Jahren (Abs. 2)'],
+'AO:171':['Gründe, warum die Frist später endet','Einspruch oder Klage: bis zur Entscheidung (Abs. 3a)','Außenprüfung (Abs. 4), Grundlagenbescheid: 2 Jahre nach Bekanntgabe (Abs. 10)'],
+'AO:172':['Bescheid ohne Vorbehalt nur aus gesetzlichem Grund änderbar (Abs. 1)','Zugunsten auf Antrag nur innerhalb der Einspruchsfrist (Abs. 1 Nr. 2a)'],
+'AO:173':['Neue Tatsachen führen zu höherer Steuer: ändern (Abs. 1 Nr. 1)','Zu niedrigerer Steuer: nur ohne grobes Verschulden (Abs. 1 Nr. 2)','Nach Außenprüfung nur bei Hinterziehung oder Leichtfertigkeit (Abs. 2)'],
+'AO:173a':['Schreib- oder Rechenfehler des Steuerpflichtigen in der Erklärung: Bescheid ändern'],
+'AO:174':['Derselbe Sachverhalt wurde mehrfach oder gar nicht berücksichtigt: Widerspruch beseitigen (Abs. 1 bis 3)'],
+'AO:175':['Grundlagenbescheid erlassen oder geändert: Folgebescheid anpassen (Abs. 1 Nr. 1)','Rückwirkendes Ereignis: Bescheid ändern (Abs. 1 Nr. 2)'],
+'AO:175b':['Übermittelte Daten Dritter nicht oder falsch berücksichtigt: Bescheid ändern (Abs. 1)'],
+'AO:176':['Vertrauensschutz: keine Verschlechterung, wenn sich Rechtsprechung ändert oder ein Gesetz für nichtig erklärt wird (Abs. 1)'],
+'AO:177':['Bei einer Änderung werden andere Rechtsfehler gegengerechnet','Nur soweit die Änderung reicht'],
+'AO:193':['Außenprüfung bei Gewerbebetrieb, Land- und Forstwirtschaft, Freiberuflern zulässig (Abs. 1)','Bei anderen unter Voraussetzungen (Abs. 2)'],
+'AO:194':['Kann mehrere Steuerarten und Zeiträume umfassen (Abs. 1)','Kontrollmitteilungen über Dritte sind zulässig (Abs. 3)'],
+'AO:196':['Umfang steht in einer schriftlichen oder elektronischen Prüfungsanordnung mit Rechtsbehelfsbelehrung'],
+'AO:200':['Mitwirken: Auskünfte geben, Unterlagen vorlegen (Abs. 1)','Prüfung während der üblichen Geschäftszeiten (Abs. 3)'],
+'AO:202':['Ergebnis steht im Prüfungsbericht (Abs. 1)','Auf Antrag vorab zur Stellungnahme (Abs. 2)'],
+'AO:220':['Fälligkeit nach den Einzelsteuergesetzen (Abs. 1)','Sonst mit Entstehung, frühestens mit Bekanntgabe der Festsetzung (Abs. 2)'],
+'AO:222':['Stundung bei erheblicher Härte, wenn der Anspruch nicht gefährdet ist','In der Regel auf Antrag und gegen Sicherheit','Lohnsteuer kann nicht gestundet werden'],
+'AO:227':['Erlass, wenn die Einziehung im Einzelfall unbillig wäre'],
+'AO:228':['Zahlungsverjährung: 5 Jahre','Bei Steuerhinterziehung 10 Jahre'],
+'AO:229':['Beginn: Ablauf des Kalenderjahres der ersten Fälligkeit (Abs. 1)'],
+'AO:231':['Unterbrechung z. B. durch Stundung, Zahlungsaufforderung, Vollstreckung (Abs. 1)','Danach beginnt die Frist neu (Abs. 3)'],
+'AO:233':['Zinsen nur, wenn das Gesetz sie vorsieht','Auf steuerliche Nebenleistungen fallen keine Zinsen an'],
+'AO:233a':['Zinsen auf Nachzahlungen und Erstattungen (Abs. 1)','Beginn 15 Monate nach Ablauf des Entstehungsjahres (Abs. 2)','Gilt u. a. für Einkommen-, Körperschaft-, Umsatz- und Gewerbesteuer (Abs. 1)'],
+'AO:234':['Für die Dauer einer Stundung fallen Zinsen an (Abs. 1)','Verzicht möglich, wenn unbillig (Abs. 2)'],
+'AO:235':['Hinterzogene Steuern sind zu verzinsen (Abs. 1)','Beginn mit dem Vorteil aus der Hinterziehung (Abs. 2)'],
+'AO:237':['Einspruch oder Klage erfolglos und Vollziehung war ausgesetzt: Zinsen (Abs. 1)'],
+'AO:238':['0,5 Prozent je vollen Monat (Abs. 1)','Bei § 233a: 0,15 Prozent im Monat (Abs. 1a)','Betrag auf 50 Euro abrunden (Abs. 2)'],
+'AO:240':['1 Prozent je angefangenen Monat der Säumnis (Abs. 1)','Betrag auf 50 Euro abrunden (Abs. 1)','Bis 3 Tage Schonfrist bei Überweisung (Abs. 3)'],
+'AO:347':['Einspruch gegen Steuerbescheide und andere Verwaltungsakte in Abgabensachen (Abs. 1)','Auch bei Untätigkeit der Behörde (Abs. 1)'],
+'AO:350':['Einspruch nur, wer durch den Bescheid beschwert ist'],
+'AO:355':['Frist: 1 Monat nach Bekanntgabe (Abs. 1)','Steueranmeldung: 1 Monat nach Eingang (Abs. 1)'],
+'AO:357':['Schriftlich, elektronisch oder zur Niederschrift (Abs. 1)','Bei der Behörde, die den Bescheid erlassen hat (Abs. 2)','Soll Bescheid, Umfang und Gründe nennen (Abs. 3)','Falsche Bezeichnung schadet nicht (Abs. 1)'],
+'AO:361':['Einspruch hemmt die Zahlung nicht (Abs. 1)','Aussetzung der Vollziehung auf Antrag bei ernstlichen Zweifeln oder unbilliger Härte (Abs. 2)'],
+'AO:363':['Aussetzen, wenn die Entscheidung von einem anderen Verfahren abhängt (Abs. 1)','Ruhen mit Zustimmung oder bei Musterverfahren vor obersten Gerichten (Abs. 2)'],
+'AO:367':['Finanzamt prüft den Fall in vollem Umfang neu (Abs. 2)','Verböserung nur nach Hinweis und Anhörung (Abs. 2)','Abhilfe oder Einspruchsentscheidung (Abs. 1, 2)'],
+'AO:370':['Falsche oder unterlassene Angaben, dadurch Steuer verkürzt (Abs. 1)','Freiheitsstrafe bis 5 Jahre oder Geldstrafe (Abs. 1)','Versuch ist strafbar (Abs. 2), schwere Fälle bis 10 Jahre (Abs. 3)'],
+'AO:371':['Vollständige Selbstanzeige: straffrei (Abs. 1)','Zu spät z. B. nach Prüfungsanordnung oder über 25.000 Euro je Tat (Abs. 2)','Steuer und Zinsen fristgerecht nachzahlen (Abs. 3)'],
+'AO:378':['Leichtfertig statt vorsätzlich: Ordnungswidrigkeit (Abs. 1)','Geldbuße bis 50.000 Euro (Abs. 2)','Selbstanzeige möglich (Abs. 3)'],
+'AO:379':['Steuergefährdung, z. B. falsche Belege, Verstöße bei Kassen (Abs. 1)','Geldbuße je nach Verstoß bis 5.000, 10.000 oder 25.000 Euro'],
+/* ---------- HGB ---------- */
+'HGB:238':['Jeder Kaufmann muss Bücher führen (Abs. 1)','Nach den Grundsätzen ordnungsmäßiger Buchführung (Abs. 1)'],
+'HGB:240':['Inventar: Grundstücke, Forderungen, Schulden, Bargeld, übrige Vermögensgegenstände (Abs. 1)','Zu Beginn und am Ende jedes Geschäftsjahres (Abs. 1, 2)','Festwert und Gruppenbewertung möglich (Abs. 3, 4)'],
+'HGB:241':['Vereinfachung: Stichprobeninventur (Abs. 1), permanente Inventur (Abs. 2), verlegte Inventur (Abs. 3)','Verlegt: bis 3 Monate vor oder 2 Monate nach dem Stichtag (Abs. 3)'],
+'HGB:241a':['Einzelkaufleute befreit: 2 Jahre lang höchstens 800.000 Euro Umsatz und 80.000 Euro Überschuss'],
+'HGB:242':['Bilanz zu Beginn und am Ende des Geschäftsjahres (Abs. 1)','Dazu die Gewinn- und Verlustrechnung (Abs. 2)','Beides zusammen ist der Jahresabschluss (Abs. 3)'],
+'HGB:246':['Vollständigkeit: alle Vermögensgegenstände, Schulden, Abgrenzungen, Aufwendungen, Erträge (Abs. 1)','Verrechnungsverbot (Abs. 2)','Ansatzmethoden beibehalten (Abs. 3)'],
+'HGB:247':['Anlagevermögen, Umlaufvermögen, Eigenkapital, Schulden, Abgrenzungen getrennt ausweisen (Abs. 1)','Anlagevermögen dient dauernd dem Betrieb (Abs. 2)'],
+'HGB:249':['Pflicht: ungewisse Verbindlichkeiten und drohende Verluste (Abs. 1)','Unterlassene Instandhaltung, nachgeholt in 3 Monaten (Abs. 1)','Für andere Zwecke verboten (Abs. 2)'],
+'HGB:250':['Aktiv: Ausgabe vor dem Stichtag, Aufwand danach (Abs. 1)','Passiv: Einnahme vor dem Stichtag, Ertrag danach (Abs. 2)','Disagio: Wahlrecht (Abs. 3)'],
+'HGB:252':['Bilanzidentität, Fortführung, Einzelbewertung, Vorsicht, Periodenabgrenzung, Stetigkeit (Abs. 1)','Gewinne erst, wenn realisiert, Verluste schon vorher (Abs. 1 Nr. 4)'],
+'HGB:253':['Höchstens Anschaffungs- oder Herstellungskosten (Abs. 1)','Anlagevermögen: planmäßig abschreiben, außerplanmäßig bei dauernder Wertminderung (Abs. 3)','Umlaufvermögen: strenges Niederstwertprinzip (Abs. 4)','Wert steigt wieder: Zuschreibung (Abs. 5)'],
+'HGB:255':['Anschaffungskosten: Preis plus Nebenkosten minus Minderungen (Abs. 1)','Herstellungskosten: Material, Fertigung, angemessene Gemeinkosten (Abs. 2)','Vertriebskosten gehören nicht dazu (Abs. 2)'],
+'HGB:256':['Verbrauchsfolgen bei gleichartigen Vorräten: Fifo oder Lifo'],
+'HGB:257':['Bücher, Inventare, Abschlüsse: 10 Jahre (Abs. 4)','Buchungsbelege: 8 Jahre (Abs. 4)','Handelsbriefe: 6 Jahre (Abs. 4)','Beginn mit Schluss des Kalenderjahres (Abs. 5)'],
+'HGB:266':['Bilanz in Kontoform (Abs. 1)','Aktiva: Anlagevermögen, Umlaufvermögen, Abgrenzung (Abs. 2)','Passiva: Eigenkapital, Rückstellungen, Verbindlichkeiten, Abgrenzung (Abs. 3)'],
+'HGB:275':['GuV in Staffelform (Abs. 1)','Gesamtkostenverfahren (Abs. 2) oder Umsatzkostenverfahren (Abs. 3)'],
+/* ---------- GewStG, KStG ---------- */
+'GewStG:2':['Steuerpflichtig ist jeder Gewerbebetrieb im Inland (Abs. 1)','Kapitalgesellschaften immer in vollem Umfang (Abs. 2)','Freiberufler nicht'],
+'GewStG:5':['Steuerschuldner ist der Unternehmer (Abs. 1)','Bei Personengesellschaften die Gesellschaft selbst (Abs. 1)'],
+'GewStG:7':['Gewerbeertrag: Gewinn laut Einkommen- oder Körperschaftsteuer plus Hinzurechnungen minus Kürzungen'],
+'GewStG:8':['Ein Viertel der Finanzierungskosten: Zinsen, Mieten, Leasing, Lizenzen (Nr. 1)','Nur soweit die Summe 200.000 Euro übersteigt (Nr. 1)'],
+'GewStG:9':['Kürzung für Grundbesitz (Nr. 1), Gewinnanteile aus Personengesellschaften (Nr. 2), Spenden (Nr. 5)','Dividenden ab 15 Prozent Beteiligung (Nr. 2a)'],
+'GewStG:10a':['Verluste mindern spätere Gewerbeerträge','Bis 1 Million Euro voll, darüber nur 60 Prozent','Kein Rücktrag'],
+'GewStG:11':['Freibetrag 24.500 Euro für natürliche Personen und Personengesellschaften (Abs. 1)','Auf 100 Euro abrunden (Abs. 1)','Messzahl 3,5 Prozent (Abs. 2)'],
+'GewStG:14':['Messbetrag wird nach Ablauf des Erhebungszeitraums festgesetzt','Erhebungszeitraum ist das Kalenderjahr'],
+'GewStG:16':['Gewerbesteuer: Messbetrag mal Hebesatz der Gemeinde (Abs. 1)','Mindesthebesatz beachten (Abs. 4)'],
+'GewStG:28':['Betriebsstätten in mehreren Gemeinden: Messbetrag wird zerlegt (Abs. 1)'],
+'GewStG:29':['Maßstab der Zerlegung sind die Arbeitslöhne je Betriebsstätte (Abs. 1)'],
+'KStG:1':['Unbeschränkt steuerpflichtig mit Geschäftsleitung oder Sitz im Inland, z. B. GmbH, AG (Abs. 1)','Erfasst sind sämtliche Einkünfte (Abs. 2)'],
+'KStG:7':['Bemessungsgrundlage ist das zu versteuernde Einkommen (Abs. 1)','Jahressteuer, ermittelt für das Kalenderjahr (Abs. 3)'],
+'KStG:8':['Einkommen nach EStG und KStG (Abs. 1)','Bei Kapitalgesellschaften sind alle Einkünfte gewerblich (Abs. 2)','Verdeckte Gewinnausschüttungen mindern das Einkommen nicht (Abs. 3)'],
+'KStG:8b':['Dividenden und Veräußerungsgewinne aus Beteiligungen bleiben außer Ansatz (Abs. 1, 2)','5 Prozent gelten als nicht abziehbare Ausgaben (Abs. 3, 5)','Dividenden nur ab 10 Prozent Beteiligung (Abs. 4)'],
+'KStG:9':['Spenden: bis 20 Prozent des Einkommens oder 4 Promille der Umsätze und Löhne (Abs. 1 Nr. 2)'],
+'KStG:10':['Nicht abziehbar: u. a. Körperschaftsteuer (Nr. 2), Geldstrafen (Nr. 3)','Hälfte der Aufsichtsratsvergütung (Nr. 4)'],
+'KStG:23':['Steuersatz 15 Prozent bis 2027 (Abs. 1)','Ab 2028 sinkt er jährlich um 1 Prozentpunkt bis auf 10 Prozent (Abs. 1)'],
+'KStG:31':['Verfahren wie bei der Einkommensteuer (Abs. 1)','Erklärung elektronisch abgeben (Abs. 1a)'],
+/* ---------- ErbStG, GrEStG, GrStG ---------- */
+'ErbStG:1':['Steuerpflichtig: Erwerb von Todes wegen, Schenkung, Zweckzuwendung (Abs. 1)'],
+'ErbStG:3':['Erwerb von Todes wegen: Erbe, Vermächtnis, geltend gemachter Pflichtteil (Abs. 1)','Auch Lebensversicherung an Begünstigte (Abs. 1 Nr. 4)'],
+'ErbStG:7':['Schenkung: freigebige Zuwendung, die den Beschenkten bereichert (Abs. 1)'],
+'ErbStG:9':['Erbfall: Steuer entsteht grundsätzlich mit dem Tod (Abs. 1)','Schenkung: mit Ausführung der Zuwendung (Abs. 1)'],
+'ErbStG:10':['Bereicherung minus Befreiungen und Schulden (Abs. 1, 5)','Pauschale für Bestattung und Abwicklung: 15.000 Euro ohne Nachweis (Abs. 5)','Auf 100 Euro abrunden (Abs. 1)'],
+'ErbStG:13':['Hausrat Steuerklasse I bis 41.000 Euro, andere bewegliche Gegenstände bis 12.000 Euro (Abs. 1 Nr. 1)','Familienheim steuerfrei bei Selbstnutzung über 10 Jahre (Abs. 1 Nr. 4a bis 4c)'],
+'ErbStG:14':['Mehrere Erwerbe von derselben Person innerhalb von 10 Jahren werden zusammengerechnet (Abs. 1)'],
+'ErbStG:15':['I: Ehegatte, Kinder, Enkel, Eltern beim Erbfall (Abs. 1)','II: u. a. Geschwister, Nichten, Neffen, Schwiegerkinder (Abs. 1)','III: alle übrigen (Abs. 1)'],
+'ErbStG:16':['Ehegatte 500.000, Kinder 400.000, Enkel 200.000 Euro (Abs. 1)','Übrige der Klasse I 100.000 Euro (Abs. 1)','Klassen II und III 20.000 Euro (Abs. 1)'],
+'ErbStG:17':['Zusätzlich im Erbfall: Ehegatte 256.000 Euro (Abs. 1)','Kinder bis 27 Jahre gestaffelt, 52.000 bis 10.300 Euro (Abs. 2)','Versorgungsbezüge werden angerechnet'],
+'ErbStG:19':['Steuersatz steigt mit Wert und Steuerklasse (Abs. 1)','Klasse I: 7 bis 30 Prozent, Klasse III: 30 oder 50 Prozent (Abs. 1)'],
+'GrEStG:1':['Steuerpflichtig: vor allem Kaufvertrag über ein inländisches Grundstück (Abs. 1)','Auch Übergang von mindestens 90 Prozent der Gesellschaftsanteile (Abs. 2a, 2b, 3)'],
+'GrEStG:2':['Grundstück im Sinne des Bürgerlichen Rechts (Abs. 1)','Erbbaurecht zählt auch (Abs. 2)','Maschinen gehören nicht dazu (Abs. 1)'],
+'GrEStG:3':['Steuerfrei bis 2.500 Euro (Nr. 1)','Steuerfrei: Erbfall und Schenkung (Nr. 2), Ehegatten (Nr. 4), Verwandte in gerader Linie (Nr. 6)'],
+'GrEStG:8':['Bemessungsgrundlage ist die Gegenleistung (Abs. 1)','Ohne Gegenleistung: Grundbesitzwert (Abs. 2)'],
+'GrEStG:11':['Bundesgesetz: 3,5 Prozent (Abs. 1)','Die Länder legen eigene, meist höhere Sätze fest'],
+'GrEStG:13':['Steuerschuldner in der Regel beide Vertragspartner (Nr. 1)'],
+'GrStG:2':['Gegenstand: land- und forstwirtschaftliche Betriebe (Grundsteuer A) und Grundstücke (Grundsteuer B)','Baden-Württemberg hat ein eigenes Landesgesetz'],
+'GrStG:10':['Schuldner ist, wem der Grundbesitz bei der Feststellung zugerechnet ist (Abs. 1)'],
+'GrStG:13':['Grundsteuerwert mal Steuermesszahl ergibt den Messbetrag'],
+'GrStG:15':['Steuermesszahl in Promille, für Wohnen niedriger (Abs. 1)','Ermäßigungen, z. B. sozialer Wohnraum und Denkmäler (Abs. 2 bis 5)'],
+'GrStG:25':['Gemeinde bestimmt den Hebesatz (Abs. 1)','Eigener Hebesatz für baureife Grundstücke möglich (Abs. 5)'],
+'GrStG:27':['Festsetzung für das Kalenderjahr (Abs. 1)','Bei gleicher Höhe durch öffentliche Bekanntmachung möglich (Abs. 3)'],
+'GrStG:28':['Fällig zu je einem Viertel am 15. Februar, 15. Mai, 15. August, 15. November (Abs. 1)','Auf Antrag jährlich am 1. Juli (Abs. 3)'],
+/* ---------- StBVV, StBerG ---------- */
+'StBVV:4':['Höhere Vergütung nur mit Vereinbarung in Textform (Abs. 1)','Niedrigere in außergerichtlichen Angelegenheiten möglich (Abs. 2)'],
+'StBVV:10':['Wertgebühren nach den Tabellen A bis D (Abs. 1)','Maßstab ist der Gegenstandswert (Abs. 1)'],
+'StBVV:11':['Rahmengebühr nach Umfang, Schwierigkeit, Bedeutung und Verhältnissen des Mandanten'],
+'StBVV:13':['Zeitgebühr 16,50 bis 41 Euro je angefangene Viertelstunde','Nur wenn vorgesehen oder der Wert nicht schätzbar ist'],
+'StBVV:21':['Rat oder Auskunft: 1/10 bis 10/10 der vollen Gebühr nach Tabelle A (Abs. 1)','Erstberatung: höchstens 190 Euro (Abs. 1)'],
+'StBVV:23':['Gebühren für Einzeltätigkeiten, z. B. Anträge auf Stundung, Erlass, Anpassung der Vorauszahlungen'],
+'StBVV:24':['Gebühren für Steuererklärungen nach Tabelle A (Abs. 1)','Einkommensteuer-Mantelbogen: 1/10 bis 6/10, Mindestwert 8.000 Euro (Abs. 1 Nr. 1)'],
+'StBVV:25':['Einnahmen-Überschuss-Rechnung: 5/10 bis 30/10 nach Tabelle B (Abs. 1)'],
+'StBVV:33':['Buchführung: Monatsgebühr nach Tabelle C (Abs. 1)','Wert: Jahresumsatz oder höhere Summe des Aufwands (Abs. 6)'],
+'StBVV:34':['Lohnkonto einrichten: 6 bis 19 Euro je Arbeitnehmer (Abs. 1)','Lohnabrechnung: 6 bis 30 Euro je Arbeitnehmer und Zeitraum (Abs. 2)'],
+'StBVV:35':['Jahresabschluss: 10/10 bis 40/10 nach Tabelle B (Abs. 1)','Wert: Mittel aus berichtigter Bilanzsumme und betrieblicher Jahresleistung (Abs. 2)'],
+'StBerG:3':['Unbeschränkt Hilfe in Steuersachen: Steuerberater, Steuerbevollmächtigte, Rechtsanwälte, Wirtschaftsprüfer und ihre Gesellschaften'],
+'StBerG:32':['Steuerberater üben einen freien Beruf aus, kein Gewerbe (Abs. 2)','Organ der Steuerrechtspflege'],
+'StBerG:33':['Aufgaben: beraten, vertreten, bei Steuersachen und Buchführung helfen','Auch Hilfe in Steuerstrafsachen'],
+'StBerG:57':['Unabhängig, eigenverantwortlich, gewissenhaft, verschwiegen (Abs. 1)','Keine berufswidrige Werbung (Abs. 1)','Fortbildungspflicht (Abs. 2a)'],
+'StBerG:62':['Mitarbeiter und Azubis sind zur Verschwiegenheit zu verpflichten','In Textform, mit Belehrung über die Folgen'],
+};
 
 const VORHANDEN={"EStG": 247, "EStDV": 75, "LStDV": 8, "SolzG": 6, "InvStG": 58, "AStG": 23, "AO": 503, "FGO": 173, "UStG": 93, "UStDV": 77, "KStG": 48, "GewStG": 41, "GewStDV": 29, "HGB": 696, "ErbStG": 47, "ErbStDV": 21, "BewG": 204, "GrEStG": 28, "GrStG": 38, "StBerG": 234, "StBVV": 49}, STAND={"EStG": ["20261222", 5], "EStDV": ["20260506", 0], "LStDV": ["20260506", 0], "SolzG": ["20260506", 0], "InvStG": ["20261211", 0], "AStG": ["20260506", 0], "AO": ["20261123", 0], "FGO": ["20261109", 0], "UStG": ["20261123", 0], "UStDV": ["20261123", 0], "KStG": ["20260506", 0], "GewStG": ["20261125", 0], "GewStDV": ["20260506", 0], "HGB": ["20261209", 0], "ErbStG": ["20260810", 0], "ErbStDV": ["20260630", 0], "BewG": ["20261109", 0], "GrEStG": ["20260930", 0], "GrStG": ["20261109", 0], "StBerG": ["20260831", 0], "StBVV": ["20260506", 0]}, BAU={"nr":"","datum":""};
 
@@ -475,7 +807,7 @@ function normKnoepfe(s){
     return nr?`<button class="chip" data-a="normdlg:${esc(abk)}:${nr}">${bild('buch')}${esc(text)}</button>`:`<p>${esc(text)}</p>`}).join('')}
 async function normdlg(p){
   const [abk,nr]=p.split(':'), d=await ladeGesetz(abk), i=d?d.normen.findIndex(n=>n[0]==='§ '+nr):-1;
-  dlg.innerHTML=btn('Schließen','zu','prim')+(i<0?fehlt('§ '+nr+' '+abk):normText(d,i)+standInfo(d));
+  dlg.innerHTML=btn('Schließen','zu','prim')+(i<0?fehlt('§ '+nr+' '+abk):normText(d,i)+btn('Im Glossar öffnen',`glossar:${abk}:${i}`)+standInfo(d));
   if(!dlg.open){try{history.pushState(['dlg'],'')}catch(e){}dlg.showModal();dlg.scrollTop=0}}
 dlg.addEventListener('cancel',e=>{e.preventDefault();history.back()});
 
@@ -563,7 +895,7 @@ function vonVersion1(d){
 /* ---------- Ablage ---------- */
 const nimm=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lies=roh=>{try{return pruefe(JSON.parse(roh))}catch(e){return null}};
-let P='p1', ladeHinweis='';
+let P='p1', ladeHinweis='', umgestellt=false;
 const PROFIL_ID=/^p\d{1,16}$/;
 function profile(){
   try{const r=JSON.parse(nimm(PROFILE)),l=(Array.isArray(r.liste)?r.liste:[]).filter(x=>x&&PROFIL_ID.test(x.id)).map(x=>({id:x.id,name:text(x.name,40)||'Profil'}));
@@ -608,7 +940,7 @@ function stelleUm(roh){
   const d=JSON.parse(roh),s=pruefe(d);if(!s)throw Error('altes Format nicht erkannt');
   const neu=JSON.stringify(s);localStorage.setItem(STAND_K+'p1',neu);
   if(nimm(STAND_K+'p1')!==neu)throw Error('Stand nicht lesbar');
-  const weg=verlust(d,s);
+  umgestellt=true;const weg=verlust(d,s);
   ladeHinweis='Dein bisheriger Lernstand wurde übernommen und vorher gesichert.'+(weg.length?` Nicht lesbar waren: ${weg.join(', ')}. Sie stehen noch in der Sicherung.`:'');
   return s}
 function lade(){
@@ -645,7 +977,7 @@ function schreibe(s,id=P){
   catch(e){return false}}
 
 const $=document.getElementById('app'), nav=document.getElementById('nav');
-const APPVERSION='5', VERSION=`App-Version ${APPVERSION}${BAU.nr?` (GitHub-Bau ${BAU.nr} vom ${BAU.datum})`:''}`;
+const APPVERSION=NEUES[0].v, VERSION=`App-Version ${APPVERSION}${BAU.nr?` (GitHub-Bau ${BAU.nr} vom ${BAU.datum})`:''}`;
 const HINWEIS='Die Inhalte basieren auf dem deutschen Steuerrecht und sind mit KI entstanden. Fehler sind möglich. Die App ist eine Lernhilfe und ersetzt keine steuerliche oder rechtliche Beratung.';
 const LEKTIONEN=[...new Set(FRAGEN.map(f=>f.lek))];
 
@@ -728,7 +1060,7 @@ function naechsterSchritt(){
 
 const views={
   start(){
-    const ids=Object.keys(S.lern), z=+S.profil.ziel, h=(S.tage[iso()]||[0])[0], n=naechsterSchritt(), k=naechste(), pr=profile();
+    const ids=Object.keys(S.lern), z=+S.profil.ziel, h=(S.tage[iso()]||[0])[0], n=naechsterSchritt(), k=naechste()||S.klausuren.filter(x=>!x.datum).at(-1), pr=profile();
     const beantwortet=Object.values(S.tage).reduce((a,t)=>a+t[0],0), q=quote(plusTage(iso(),-6),iso()), q0=quote(plusTage(iso(),-13),plusTage(iso(),-7));
     const woche=[6,5,4,3,2,1,0].map(i=>plusTage(iso(),-i)), max=Math.max(z,...woche.map(t=>(S.tage[t]||[0])[0]));
     const aktiv=Object.keys(S.tage).length;
@@ -764,6 +1096,7 @@ const views={
     ${si.map(x=>`<div class="sich"><p><b>${esc(new Date(x.zeit).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'}))}</b><br>${esc(x.grund)}${x.name?', '+esc(x.name):''}<br><small>${wer(x)}</small></p><div>${x.umfang?btn('Herstellen','herstellen:'+x.key,'klein'):''}${window.Geraet?'':btn('Datei','sichdatei:'+x.key,'klein')}${btn('Löschen','sichweg:'+x.key,'klein warn')}</div></div>`).join('')||'<p class="leise-text">Noch keine. Vor jeder Umstellung und jedem Einlesen legt die App selbst eine an.</p>'}
     ${alt?`<div class="sich"><p><b>Stand aus App-Version 4</b><br><small>unverändert aufbewahrt</small></p><div>${btn('Herstellen','herstellen:'+ALT,'klein')}</div></div>`:''}
     <details><summary>So plant die App deine Wiederholungen</summary><p>Jede Aufgabe hat einen eigenen Abstand. Nicht gewusst: morgen wieder. Gewusst: nach 2 Tagen, dann 5 Tagen, danach wächst der Abstand jedes Mal etwa um das 2,5-Fache. Schwierige Aufgaben wachsen langsamer, sehr einfache schneller. Übst du etwas mehrmals am selben Tag, verlängert das den Abstand nicht. Quizfragen zählen bei richtiger Antwort als gewusst, außer du tippst auf „War geraten“.</p></details>
+    ${btn('Was ist neu?','neuesalle')}
     <h2>Zurücksetzen</h2>${btn('Lernfortschritt löschen','reset','warn')}
     <p class="hinweis">${HINWEIS}</p><p class="version">Stand der Lerninhalte: ${INHALTSSTAND}, ${FACHLICH_GEPRUEFT?'fachlich geprüft am '+FACHLICH_GEPRUEFT:'fachlich noch nicht geprüft'}.<br>${VERSION}<span id="offline"></span></p>`}
 };
@@ -829,6 +1162,8 @@ let letzteFehler=[];
 
 const act={
   go,lektion,stapel,fortsetzen,gesetz,alle,norm,normdlg,
+  // aus dem Fenster ins Glossar: dessen Verlaufsschritt wird zum Paragraphen, Zurück führt wieder zur Seite davor
+  glossar(p){dlg.close();zurueck=true;norm(p);zurueck=false;history.replaceState(['norm',p],'')},
   zu(){history.back();setTimeout(()=>{if(dlg.open)dlg.close()},400)},
   box(w){box.close();const f=jaAktion[w];jaAktion={};if(f)f()},
   hinweisweg(){ladeHinweis='';zurueck=true;go('start');zurueck=false},
@@ -871,6 +1206,8 @@ const act={
       stopp();if(!sichereJetzt('Vor dem Löschen des Profils'))return;
       const weg=P;r.liste=r.liste.filter(x=>x.id!==weg);r.aktiv=r.liste[0].id;setzeProfile(r);
       [STAND_K,KOPIE].forEach(k=>localStorage.removeItem(k+weg));localStorage.removeItem(KOPIE+weg+':tag');wechsleZu(r.aktiv)})},
+
+  neuesalle(){box.innerHTML=`<h2>Alle Änderungen</h2>${neuesListe(NEUES)}${btn('Schließen','box:zu','prim')}`;box.showModal();box.scrollTop=0},
 
   /* Sicherungen */
   sichern(){if(sichereJetzt('Von Hand')){zurueck=true;go('mehr');zurueck=false;meldung('Sicherung angelegt.')}},
@@ -1012,10 +1349,10 @@ async function thema(p){
   const v=await vorschlaege(t.t);
   for(const x of t.p)if(!v.some(y=>y.p===x)){const [a,n]=x.split(':'),d=await ladeGesetz(a),j=d?normIdx(d,n):-1;v.push({p:x,grund:'von dir ergänzt',titel:j<0?'nicht im Gesetz gefunden':d.normen[j][1]})}
   if(nr!==ansicht)return;
-  show(`<h1>${esc(t.t)}</h1><p>Welche Paragraphen passen? Haken setzen oder entfernen.</p>
+  show(`<h1>${esc(t.t)}</h1><p>Welche Paragraphen passen? Änderungen gelten sofort, auch im Lernzettel.</p><p class="leise-text" id="gemerkt" aria-live="polite"></p>
   ${v.map(x=>`<div class="vs"><label><input type="checkbox" data-p="${x.p}" ${t.p.includes(x.p)?'checked':''}><span><b>${esc(normName(x.p))}</b> ${esc(x.titel)}<small>${esc(x.grund)}</small></span></label>${btn('Lesen',`normdlg:${x.p}`)}</div>`).join('')||'<p>Dazu habe ich nichts gefunden. Trag die Paragraphen selbst ein.</p>'}
   <label>Weitere ergänzen<input id="mehr" placeholder="z. B. § 7 UStG"></label>
-  ${btn('Auswahl übernehmen','tsave:'+p,'prim')}${btn('Karteikarten zu diesem Thema',`klern:karten:${id}:${i}`)}${btn('Quiz zu diesem Thema',`klern:quiz:${id}:${i}`)}`,'klausur')}
+  ${btn('Fertig','tsave:'+p,'prim')}${btn('Karteikarten zu diesem Thema',`klern:karten:${id}:${i}`)}${btn('Quiz zu diesem Thema',`klern:quiz:${id}:${i}`)}`,'klausur')}
 function tsave(p){
   const [id,i]=p.split(':'),t=kl(id).themen[+i],n=liesNormen(document.getElementById('mehr').value);
   if(n.offen.length)return meldung('Bitte das Gesetz dazuschreiben, z. B. § 7 UStG.');
@@ -1068,26 +1405,40 @@ async function klern(p){
   starte(auf,k.name,'klausur:'+id,art==='probe'?{rest:auf.length*60}:{})}
 
 /* ---------- Lernzettel ---------- */
+// Kurzfassung eines Paragraphen: beim passenden Thema die eigene, sonst die allgemeine
+function kurzfassung(p,th){
+  const eigene=th.map(x=>STICHPUNKTE[p+'@'+x[0]]).filter(Boolean);
+  return eigene.length?[...new Set(eigene.flat())]:STICHPUNKTE[p]}
 async function zettel(id){
   stopp();merke(['zettel',id]);const k=kl(id),mein=ansicht;if(!k)return go('klausur');
-  let html='',text=`LERNZETTEL ${k.name}${k.datum?' ('+datumDe(k.datum)+')':''}\n`;
+  let html='',text=`LERNZETTEL ${k.name}${k.datum?' ('+datumDe(k.datum)+')':''}\n`;const schon=new Map();
   for(const [i,t] of k.themen.entries()){
-    const punkte=[...new Set(passendeThemen(t.t).flatMap(x=>x[4]||[]))];
-    html+=`<section><h2>${esc(t.t)}</h2>`;text+=`\n\n${t.t.toUpperCase()}\n`;
-    if(punkte.length){html+=`<h3>Das Wichtigste</h3><ul>${punkte.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;text+=punkte.map(x=>'- '+x).join('\n')+'\n'}
+    const th=passendeThemen(t.t);
+    html+=`<section class="lz"><h2>${esc(t.t)}</h2>`;text+=`\n${t.t.toUpperCase()}\n`;
     for(const p of t.p){
       const [a,nr]=p.split(':'),d=await ladeGesetz(a),j=d?normIdx(d,nr):-1;if(j<0)continue;
-      const n=d.normen[j],ab=absaetze(n),zeig=ab.slice(0,4).map((x,z)=>kurz(x,z?170:300));
-      html+=`<h3>${esc(normName(p))} ${esc(n[1])}</h3>${zeig.map(x=>`<p>${esc(x)}</p>`).join('')}${ab.length>4?`<p><small>und ${ab.length-4} weitere Absätze</small></p>`:''}${btn('Ganz lesen','normdlg:'+p)}`;
-      text+=`\n${normName(p)} ${n[1]}\n${zeig.join('\n')}\n`}
-    html+=`<label>Eigene Notizen<textarea rows="3" data-notiz="${i}">${esc(t.notiz||'')}</textarea></label></section>`;
-    if(t.notiz)text+=`\nNotizen: ${t.notiz}\n`}
+      const titel=kurz(d.normen[j][1],70),fertig=kurzfassung(p,th),schl=fertig?fertig.join('|'):p,vorher=schon.get(schl);
+      const punkte=vorher!==undefined?[`Steht schon bei „${k.themen[vorher].t}“`]:fertig||['Noch keine Kurzfassung. Im Glossar nachlesen.'];
+      if(vorher===undefined)schon.set(schl,i);
+      html+=`<button class="lznorm" data-a="normdlg:${p}"><b>${esc(normName(p))}</b> ${esc(titel)}${bild('buch')}</button><ul>${punkte.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+      text+=`${normName(p)} ${titel}\n${punkte.map(x=>'- '+x).join('\n')}\n`}
+    const merken=[...new Set(th.flatMap(x=>x[4]||[]).map(x=>x.split('|')).filter(([p])=>t.p.includes(p)).map(x=>x[1]))];
+    if(merken.length){html+=`<p class="lzmerk"><b>Merken</b></p><ul>${merken.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;text+='Merken\n'+merken.map(x=>'- '+x).join('\n')+'\n'}
+    if(!t.p.length)html+='<p class="leise-text">Keine Paragraphen ausgewählt.</p>';
+    html+=`<details${t.notiz?' open':''}><summary>Eigene Notizen</summary><textarea rows="3" data-notiz="${i}" aria-label="Eigene Notizen zu ${esc(t.t)}">${esc(t.notiz||'')}</textarea></details></section>`;
+    if(t.notiz)text+=`Notizen: ${t.notiz}\n`}
   if(mein!==ansicht)return;
-  show(`<h1>Lernzettel</h1><p>${esc(k.name)}</p><p class="hinweis">Automatisch zusammengestellt. „Das Wichtigste“ ist KI-erstellt und kann Fehler enthalten, die Gesetzestexte sind gekürzt.</p>${html}
-  ${btn('Text kopieren','kopie','prim')}<textarea id="ztext" rows="6" readonly aria-label="Lernzettel als Text"></textarea>`,'klausur');
+  show(`<h1>Lernzettel</h1><p>${esc(k.name)}. Tippe auf einen Paragraphen, um ihn im Glossar zu lesen.</p>${html}
+  ${btn('Text kopieren','kopie','prim')}<textarea id="ztext" rows="4" readonly aria-label="Lernzettel als Text"></textarea>
+  <p class="leise-text">Kurzfassungen sind KI-erstellt und fachlich noch nicht geprüft. Maßgeblich ist der Gesetzestext.</p>`,'klausur');
   document.getElementById('ztext').value=text}
 document.addEventListener('input',e=>{const i=e.target.dataset&&e.target.dataset.notiz;if(i===undefined)return;
   const st=history.state;if(st&&st[0]==='zettel'){kl(st[1]).themen[+i].notiz=e.target.value;save()}});
+// Haken bei einem Paragraphen wirkt sofort, auch im Lernzettel
+document.addEventListener('change',e=>{const p=e.target.dataset&&e.target.dataset.p,st=history.state;if(!p||!st||st[0]!=='thema')return;
+  const [id,i]=st[1].split(':'),k=kl(id),t=k&&k.themen[+i];if(!t)return;
+  t.p=e.target.checked?[...new Set([...t.p,p])]:t.p.filter(x=>x!==p);t.ok=true;save();
+  document.getElementById('gemerkt').textContent=`Gespeichert: ${t.p.length?alsText(t.p):'kein Paragraph ausgewählt'}`});
 
 Object.assign(act,{klausur,kform,ksave,thema,tsave,zettel,klern,
   kzeile(){document.getElementById('tzs').insertAdjacentHTML('beforeend',zeileForm())},
@@ -1096,7 +1447,24 @@ Object.assign(act,{klausur,kform,ksave,thema,tsave,zettel,klern,
 
 
 // Start der App
+// Update-Fenster: zeigt einmal je Gerät, was seit dem letzten Besuch neu ist
+const GESEHEN='stfs-neu';
+const hoeher=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false};
+const neuesListe=l=>l.map(n=>`<h3>Version ${esc(n.v)}</h3><ul>${n.punkte.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`).join('');
+const merkeGesehen=()=>{try{localStorage.setItem(GESEHEN,JSON.stringify({v:APPVERSION,stand:Object.fromEntries(Object.entries(STAND).map(([a,s])=>[a,s[0]]))}))}catch(e){}};
+function zeigNeues(bekannt){
+  if(!bekannt)return merkeGesehen(); // ganz neu hier: nichts zu vergleichen
+  let alt=null;try{alt=JSON.parse(nimm(GESEHEN))}catch(e){}
+  // Vor Version 5.2 wurde nichts gemerkt: Wer schon einen Lernstand hat, kam von Version 5 oder 4
+  const von=alt&&/^\d+(\.\d+){0,2}$/.test(alt.v)?alt.v:umgestellt?'4':'5', neu=NEUES.filter(n=>hoeher(n.v,von));
+  const st=objekt(alt&&alt.stand), ges=Object.keys(STAND).filter(a=>typeof st[a]==='string'&&st[a]<STAND[a][0]);
+  if(!neu.length&&!ges.length)return merkeGesehen();
+  box.innerHTML=`<h2>${neu.length?`Willkommen in Version ${esc(APPVERSION)}`:'Gesetze aktualisiert'}</h2>${ges.length?`<h3>Gesetzestexte aktualisiert</h3><p>${ges.map(esc).join(', ')}</p>`:''}${neuesListe(neu)}${btn('Alles klar','box:zu','prim')}`;
+  box.showModal();box.scrollTop=0;merkeGesehen()}
+
+const warSchonDa=!!S.profil;
 history.replaceState(['go','start'],'');zurueck=true;go('start');zurueck=false;
+zeigNeues(warSchonDa);
 wandleAbsaetze();
 if(S.profil&&(navigator.storage||{}).persist)navigator.storage.persist().catch(()=>{});
 // Offline-Betrieb der Webseite. Die Android-App hat ohnehin alles dabei.
