@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Steuerführerschein</title>
 <meta name="description" content="Lern-App für Steuerfachangestellte: Quiz, Karteikarten, Klausurvorbereitung und Steuergesetze.">
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#ffffff">
@@ -74,7 +74,7 @@ section{margin:0 0 14px}
 .gesetz{hyphens:auto;overflow-wrap:break-word;line-height:1.6}.gesetz .p{margin:0 0 16px}.gesetz dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 10px;margin:8px 0}.gesetz dd{margin:0}.gesetz sup.s{color:var(--leise);margin-right:2px}
 .tab{overflow-x:auto;margin:10px 0}.tab table{border-collapse:collapse;font-size:.88rem;hyphens:none}.tab td,.tab th{border:1px solid var(--linie);padding:5px 8px;vertical-align:top;text-align:left}
 details{margin:14px 0}summary{cursor:pointer;min-height:44px;display:flow-root;padding:8px 0}
-dialog{width:min(40rem,94vw);max-height:88vh;overflow-y:auto;border:1px solid var(--linie);border-radius:14px;padding:16px;color:var(--tinte);background:var(--grund)}dialog::backdrop{background:#0b1020b3}dialog .prim{position:sticky;top:0}#box{width:min(26rem,92vw)}#box .prim{position:sticky;bottom:0;top:auto;margin:14px 0 0;box-shadow:0 0 0 16px var(--grund)}#box h2{margin:0 0 .4rem;font-size:1.3rem}#box h3{margin:.9rem 0 .2rem}#box ul{margin:0;padding-left:1.2rem}#box li{margin:0 0 3px}#box .warn{border-color:var(--schlecht)}
+dialog{width:min(40rem,94vw);max-height:88vh;overflow-y:auto;border:1px solid var(--linie);border-radius:14px;padding:16px;color:var(--tinte);background:var(--grund)}dialog::backdrop{background:#0b1020b3}dialog .prim{position:sticky;top:0}#box{width:min(26rem,92vw)}#box .prim{position:static}#box .prim:last-child{position:sticky;bottom:0;top:auto;margin:14px 0 0;box-shadow:0 0 0 16px var(--grund)}#box h2{margin:0 0 .4rem;font-size:1.3rem}#box h3{margin:.9rem 0 .2rem}#box ul{margin:0;padding-left:1.2rem}#box li{margin:0 0 3px}#box .warn{border-color:var(--schlecht)}
 
 /* Menü */
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--grund);border-top:1px solid var(--linie);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));z-index:2}
@@ -87,6 +87,14 @@ nav button[aria-current]{color:var(--haupt);font-weight:700;background:var(--stu
 .lz{border-bottom:1px solid var(--linie);padding-bottom:2px}.lz h2{margin:1rem 0 .2rem;hyphens:auto}.lz ul{margin:0 0 6px;padding-left:1.15rem;font-size:1rem;line-height:1.42}.lz li{margin:0 0 2px}.lzmerk{margin:4px 0 2px}.lz details{margin:2px 0}
 .lznorm{display:block;position:relative;text-align:left;min-height:44px;margin:0;padding:11px 34px 3px 0;border:0;background:none;color:var(--link);font-size:1rem;line-height:1.35}.lznorm svg{position:absolute;right:4px;top:11px;width:20px;height:20px}
 .tt td,.tt th{hyphens:auto;overflow-wrap:break-word}
+.lzopt{border-bottom:1px solid var(--linie);padding-bottom:6px}.lzopt h2{margin-top:1.1rem}.haken{display:flex;gap:12px;align-items:flex-start;min-height:44px}.haken input{width:24px;height:24px;min-height:0;margin:2px 0 0;flex:none}.haken small{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:0 2px;padding-top:4px}.chip[aria-pressed=true]{background:var(--haupt);border-color:var(--haupt);color:var(--auf-haupt);font-weight:600}
+.lzan{background:var(--stufe);border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:.95rem}
+.fokus{border-left:3px solid var(--haupt);padding:0 0 2px 12px;margin:4px 0 14px}.fokus h4{font-size:.95rem;margin:10px 0 2px}.fokus p{margin:0 0 4px;line-height:1.42}.fokus .num{list-style:none;padding:0}.fokus .num li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;margin-bottom:3px}.fokus>small{display:block;margin-top:4px}
+.tz .fb,.tz .datei{grid-column:1/-1}.tz .datei{margin:-2px 0 16px}.fb:empty{display:none}
+.datei{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:8px 14px;border:1px dashed var(--rand);border-radius:10px;color:var(--link);cursor:pointer}.datei input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;opacity:0;cursor:pointer}.datei:focus-within{outline:3px solid var(--fokus);outline-offset:2px}
+.blatt{display:flex;align-items:center;gap:6px;background:var(--stufe);border-radius:10px;padding:4px 4px 4px 12px;margin:0 0 8px}.blatt p{flex:1;margin:0;min-width:0;overflow-wrap:anywhere}.blatt small{display:block}.blatt .rund{flex:none}
+.roh{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.95rem;background:var(--stufe);border-radius:10px;padding:12px;margin:0}
 </style></head><body>
 <nav id="nav" aria-label="Hauptmenü" hidden>
 <button data-a="go:start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5.5v-6h-5v6H4z"/></svg>Start</button>
@@ -101,6 +109,7 @@ nav button[aria-current]{color:var(--haupt);font-weight:700;background:var(--stu
 // Was ist neu? Neueste Version zuerst. Die oberste Nummer ist zugleich die App-Version.
 // Je Version höchstens vier Stichworte, keine ganzen Sätze.
 const NEUES=[
+{v:'5.3',datum:'25.12.2026',punkte:['Lernzettel bearbeiten: kürzen, Fokus setzen, Paragraphen weglassen','Fokus-Paragraphen mit Zahlen, Ausnahmen, Verweisen','Arbeitsblatt als PDF oder Foto je Thema, auch gescannt','Inhalt und Paragraphen daraus direkt im Lernzettel']},
 {v:'5.2',datum:'25.12.2026',punkte:['Update-Fenster: Neuerungen beim ersten Öffnen','Alle Änderungen nachlesbar unter Profil']},
 {v:'5.1',datum:'25.12.2026',punkte:['Lernzettel stark gekürzt, nur noch Stichpunkte','Paragraph antippen: weiter ins Glossar','Paragraph abwählen: sofort aus dem Lernzettel raus']},
 {v:'5',datum:'25.12.2026',punkte:['Neues Design, Hell und Dunkel','Wiederholungen nach Lernstand','Favoriten, Fehlerstapel, mehrere Profile','Offline nutzbar']},
@@ -330,8 +339,8 @@ const THEMEN=[
 ['Lieferung und sonstige Leistung','^lieferung|sonstige leistung|leistungsarten|werklieferung','UStG:3,3a',['Leistung']],
 ['Ort der Leistung','\\bort\\b|leistungsort|lieferort','UStG:3,3a,3b,3c,3d,3e',['Ort','Reverse Charge']],
 ['Unentgeltliche Wertabgaben','unentgeltlich|wertabgabe|eigenverbrauch|entnahme','UStG:3,10',['Entgelt']],
-['Ausfuhr ins Drittland','ausfuhr|drittland|export|ust ausland|umsatzsteuer ausland','UStG:4,6;UStDV:8,9,10,13',['Drittland'],['UStG:6|Vorsteuerabzug bleibt trotz Steuerfreiheit erhalten (§ 15 Abs. 3)','UStG:6|Buchung: Forderungen an steuerfreie Umsätze § 4 Nr. 1a']],
-['Einfuhr aus dem Drittland','einfuhr|import|drittland|ust ausland|umsatzsteuer ausland','UStG:1,3,5,11,15,21,21a',['Drittland'],['UStG:15|Buchung: Einfuhrumsatzsteuer an Bank']],
+['Ausfuhr ins Drittland','ausfuhr|^(?!.*(?:einfuhr|import)).*drittland|export|ust ausland|umsatzsteuer ausland','UStG:4,6;UStDV:8,9,10,13',['Drittland'],['UStG:6|Vorsteuerabzug bleibt trotz Steuerfreiheit erhalten (§ 15 Abs. 3)','UStG:6|Buchung: Forderungen an steuerfreie Umsätze § 4 Nr. 1a']],
+['Einfuhr aus dem Drittland','einfuhr|import|^(?!.*(?:ausfuhr|export)).*drittland|ust ausland|umsatzsteuer ausland','UStG:1,3,5,11,15,21,21a',['Drittland'],['UStG:15|Buchung: Einfuhrumsatzsteuer an Bank']],
 ['Innergemeinschaftliche Lieferung','innergemeinschaftliche?r?n? (liefer|waren|umsätz|handel|verk[aä]uf)|^innergemeinschaftliche?r?$|ust ausland|umsatzsteuer ausland|\\bb2b\\b','UStG:4,6a,14a,18a,18e,27a;UStDV:17a,17b,17d',['Innergemeinschaftlich'],['UStG:6a|Buchung: Forderungen an steuerfreie i. g. Lieferungen']],
 ['Innergemeinschaftlicher Erwerb','innergemeinschaftliche?r?n? erwerb|erwerbsschwelle|^innergemeinschaftliche?r?$|ust ausland|umsatzsteuer ausland|\\bb2b\\b','UStG:1,1a,1b,3d,15',['Innergemeinschaftlich'],['UStG:1a|Buchung: Wareneingang an Verbindlichkeiten','UStG:1a|Dazu: Vorsteuer aus i. g. Erwerb an Umsatzsteuer aus i. g. Erwerb']],
 ['Fernverkauf','fernverkauf|versandhandel|3c\\b|\\bb2c\\b|\\bi?oss\\b|one.?stop','UStG:3c,3,18j,18k,16',['Fernverkauf und OSS']],
@@ -857,10 +866,13 @@ const AUFGABE=/^[qk]:[A-Za-z0-9][A-Za-z0-9:-]{1,60}$/;
 const text=(s,max)=>typeof s==='string'?s.slice(0,max):'';
 const zahl=(x,min,max,sonst)=>typeof x==='number'&&isFinite(x)?Math.min(max,Math.max(min,x)):sonst;
 const objekt=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
+const istNorm=p=>typeof p==='string'&&/^[A-Za-z]{2,10}:\d{1,4}[a-z]{0,2}$/.test(p), normen=(l,n)=>(Array.isArray(l)?l:[]).filter(istNorm).slice(0,n);
 function pruefeKlausuren(l){
   return (Array.isArray(l)?l:[]).slice(0,100).filter(k=>k&&/^k\d{1,16}$/.test(k.id)).map(k=>({id:k.id,name:text(k.name,200)||'Klausur',datum:istDatum(k.datum)?k.datum:'',
     themen:(Array.isArray(k.themen)?k.themen:[]).slice(0,60).filter(t=>t&&text(t.t,1)).map(t=>({t:text(t.t,300),ok:!!t.ok,notiz:text(t.notiz,20000),
-      p:(Array.isArray(t.p)?t.p:[]).filter(p=>typeof p==='string'&&/^[A-Za-z]{2,10}:\d{1,4}[a-z]{0,2}$/.test(p)).slice(0,80)}))}))}
+      p:(Array.isArray(t.p)?t.p:[]).filter(istNorm).slice(0,80),
+      ...(Array.isArray(t.blatt)&&t.blatt.length?{blatt:t.blatt.slice(0,5).map(objekt).map(b=>({name:text(b.name,80)||'Arbeitsblatt',punkte:(Array.isArray(b.punkte)?b.punkte:[]).map(x=>text(x,300)).filter(Boolean).slice(0,20),p:normen(b.p,40)}))}:{})})),
+    ...(k.lz&&typeof k.lz==='object'?{lz:{kurz:k.lz.kurz===true,fokus:normen(k.lz.fokus,40),ohne:normen(k.lz.ohne,80)}}:{})}))}
 function pruefeProfil(p){p=objekt(p);const w=(x,l)=>l.includes(String(x))?String(x):l[0];
   return p.jahr?{jahr:w(p.jahr,['1','2','3']),zp:w(p.zp,['offen','fertig']),ziel:w(p.ziel,['20','10','40'])}:null}
 function pruefe(d){
@@ -988,7 +1000,7 @@ const btn=(t,act,cls='')=>`<button class="${cls}" data-a="${esc(act)}">${t}</but
 const bar=(n,max)=>`<progress max="${max||1}" value="${n}" aria-label="${n} von ${max}"></progress>`;
 const zeileBtn=(titel,rechts,klein,act,extra='')=>`<button class="zeile" data-a="${esc(act)}"${extra}><b>${titel}</b><span>${rechts}</span>${klein?`<small>${klein}</small>`:''}</button>`;
 const mz=(n,ein,mehr)=>`${n} ${n===1?ein:mehr}`;
-const PFADE={x:'M6 6l12 12M18 6L6 18',stern:'M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z',buch:'M5 4.5h11a3 3 0 013 3V20H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11'};
+const PFADE={klammer:'M20 11.5l-8.2 8.2a5 5 0 01-7.1-7.1l8.7-8.7a3.3 3.3 0 014.7 4.7l-8.6 8.6a1.7 1.7 0 01-2.4-2.4l7.7-7.7',x:'M6 6l12 12M18 6L6 18',stern:'M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z',buch:'M5 4.5h11a3 3 0 013 3V20H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11'};
 const bild=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PFADE[n]}"/></svg>`;
 
 /* ---------- Zustand ---------- */
@@ -1307,27 +1319,29 @@ views.klausur=()=>`<h1>Prüfungsvorbereitung</h1>
   ${S.klausuren.length?S.klausuren.map(k=>zeileBtn(esc(k.name),inTagen(k),k.themen.map(t=>esc(t.t)).join(', '),'klausur:'+k.id)).join(''):'<p>Trag ein, welche Themen drankommen. Die App sucht dazu Paragraphen heraus und baut Lernzettel, Karteikarten und Quiz.</p>'}
   ${btn('Neue Klausur anlegen','kform:neu','prim')}`;
 
-const zeileForm=(t='',p='')=>`<div class="tz"><textarea rows="2" class="ft" aria-label="Thema" placeholder="z. B. Ausfuhrlieferung">${esc(t)}</textarea><textarea rows="2" class="fp" aria-label="Paragraphen" placeholder="leer lassen = Vorschlag">${esc(p)}</textarea></div>`;
+const zeileForm=(t='',p='',i='')=>`<div class="tz" data-i="${i}"><textarea rows="2" class="ft" aria-label="Thema" placeholder="z. B. Ausfuhrlieferung">${esc(t)}</textarea><textarea rows="2" class="fp" aria-label="Paragraphen" placeholder="leer lassen = Vorschlag">${esc(p)}</textarea><div class="fb"></div>${dateiKnopf('zeile')}</div>`;
 function kform(id){
   stopp();merke(['kform',id]);const k=kl(id)||{name:'',datum:'',themen:[]};
   show(`<h1>${kl(id)?'Klausur bearbeiten':'Neue Klausur'}</h1>
   <label>Name<input id="kn" value="${esc(k.name)}" placeholder="z. B. KA 2 Umsatzsteuer"></label>
   <label>Datum (freiwillig)<input id="kd" type="date" value="${k.datum}"></label>
-  <div class="tz kopf"><b>Thema</b><b>Paragraphen</b></div><div id="tzs">${k.themen.map(t=>zeileForm(t.t,alsText(t.p))).join('')||zeileForm()+zeileForm()}</div>
-  <p><small>Mehrere Themen in einem Feld mit Komma trennen. Paragraphen so schreiben: §§ 6, 6a UStG</small></p>
-  ${btn('+ Thema','kzeile')}${btn('Speichern und vorbereiten','ksave:'+id,'prim')}`,'klausur')}
+  <div class="tz kopf"><b>Thema</b><b>Paragraphen</b></div><div id="tzs">${k.themen.map((t,i)=>zeileForm(t.t,alsText(t.p),i)).join('')||zeileForm()+zeileForm()}</div>
+  <p><small>Mehrere Themen in einem Feld mit Komma trennen. Paragraphen so schreiben: §§ 6, 6a UStG${kannLesen()?'. Zu jedem Thema kannst du ein Arbeitsblatt als PDF oder Foto hinzufügen, auch gescannt. Es bleibt auf deinem Gerät. Bitte keine Unterlagen von Mandanten':''}</small></p>
+  ${btn('+ Thema','kzeile')}${btn('Speichern und vorbereiten','ksave:'+id,'prim')}`,'klausur');
+  document.querySelectorAll('#tzs .tz').forEach((z,i)=>{const t=k.themen[i];if(t&&t.blatt&&t.blatt.length){z.blatt=[...t.blatt];zeigeZeile(z)}})}
 async function ksave(id){
-  const alt=kl(id), zeilen=[...document.querySelectorAll('#tzs .tz')].map(z=>[z.querySelector('.ft').value.trim(),z.querySelector('.fp').value.trim()]).filter(z=>z[0]||z[1]);
+  const alt=kl(id), zeilen=[...document.querySelectorAll('#tzs .tz')].map(z=>[z.querySelector('.ft').value.trim(),z.querySelector('.fp').value.trim(),z.blatt||[],z.dataset.i]).filter(z=>z[0]||z[1]||z[2].length);
   if(!zeilen.length)return meldung('Bitte mindestens ein Thema eintragen.');
   const themen=[];
-  for(const [t,p] of zeilen){
-    const n=liesNormen(p);
+  for(const [t0,p,bl,i] of zeilen){
+    const n=liesNormen(p),v=alt&&i!==''?alt.themen[+i]:null,t=t0||(p?'':bl[0].name),neu=bl.filter(b=>b.neu).flatMap(b=>b.p),blatt=bl.length?{blatt:bl.map(b=>{const c={name:b.name,punkte:b.punkte,p:b.p};if(blattText.has(b))blattText.set(c,blattText.get(b));return c})}:{};
     if(p&&(n.offen.length||!n.p.length))return meldung(`Bei „${t||p}“ fehlt das Gesetz hinter dem Paragraphen, z. B. § 6 UStG.`);
-    if(p){const v=alt&&alt.themen.find(x=>x.t===t);themen.push({t:t||alsText(n.p),p:n.p,notiz:v?v.notiz:'',ok:v?v.ok&&alsText(v.p)===alsText(n.p):true})}
-    else for(const e of t.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean))themen.push({t:e,p:null,notiz:'',ok:false})}
+    if(p)themen.push({t:t||alsText(n.p),p:[...new Set([...n.p,...neu])],notiz:v?v.notiz:'',ok:!neu.length&&(v?v.ok&&v.t===t&&alsText(v.p)===alsText(n.p):true),...blatt});
+    // Mit Arbeitsblatt bleibt die Zeile ein Thema, sonst wäre unklar, wozu das Blatt gehört
+    else (bl.length?[t.replace(/\s*\n\s*/g,', ')]:t.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean)).forEach((e,j)=>themen.push({t:e,p:null,dazu:bl.flatMap(b=>b.p),notiz:v&&!j?v.notiz:'',ok:false,...blatt}))}
   const name=document.getElementById('kn').value.trim()||'Klausur', datum=document.getElementById('kd').value;
   $.querySelectorAll('button').forEach(b=>b.disabled=true);
-  for(const t of themen)if(!t.p)t.p=(await vorschlaege(t.t)).filter(x=>x.an).map(x=>x.p);
+  for(const t of themen){if(!t.p)t.p=[...new Set([...(await vorschlaege(t.t)).filter(x=>x.an).map(x=>x.p),...t.dazu])];delete t.dazu}
   const k=alt||{id:'k'+Date.now()};Object.assign(k,{name,datum,themen});if(!alt)S.klausuren.push(k);
   save();history.replaceState(['klausur',k.id],'');zurueck=true;klausur(k.id);zurueck=false}
 
@@ -1340,18 +1354,20 @@ async function klausur(id){
   <section class="ausweis flach"><p>${alle-offen} von ${alle} Aufgaben sicher${offen&&n>0?`. Schaffst du etwa <b>${Math.ceil(offen/n)} pro Tag</b>, bist du rechtzeitig durch.`:''}</p>${bar(alle-offen,alle||1)}</section>
   <table class="tt"><tr><th>Thema</th><th>Paragraphen</th></tr>${k.themen.map((t,i)=>`<tr><td><button data-a="thema:${id}:${i}">${esc(t.t)}</button></td><td>${t.p.length?esc(alsText(t.p)):'nichts gefunden'}${t.ok?'':'<br><em>noch prüfen</em>'}</td></tr>`).join('')}</table>
   <p><small>Tippe auf ein Thema, um die Vorschläge zu prüfen.</small></p>
-  ${btn('Lernzettel','zettel:'+id,'prim')}${btn(`Karteikarten (${karten.length})`,'klern:karten:'+id)}${btn(`Quiz (${fragen.length})`,'klern:quiz:'+id)}${fragen.length>4?btn(`Probequiz mit Zeit (${mz(Math.min(20,fragen.length),'Minute','Minuten')})`,'klern:probe:'+id)+'<p class="leise-text">Eine Minute je Frage. Selbst erstellte Übung, keine offizielle Prüfung.</p>':''}
+  ${btn('Lernzettel','zettelmenu:'+id,'prim')}${btn(`Karteikarten (${karten.length})`,'klern:karten:'+id)}${btn(`Quiz (${fragen.length})`,'klern:quiz:'+id)}${fragen.length>4?btn(`Probequiz mit Zeit (${mz(Math.min(20,fragen.length),'Minute','Minuten')})`,'klern:probe:'+id)+'<p class="leise-text">Eine Minute je Frage. Selbst erstellte Übung, keine offizielle Prüfung.</p>':''}
   ${btn('Bearbeiten','kform:'+id)}${btn('Klausur löschen','kweg:'+id,'warn')}`,'klausur')}
 
 /* ---------- Ein Thema: Vorschläge prüfen ---------- */
 async function thema(p){
   const [id,i]=p.split(':');stopp();merke(['thema',p]);const nr=ansicht;const k=kl(id),t=k&&k.themen[+i];if(!t)return go('klausur');
   const v=await vorschlaege(t.t);
-  for(const x of t.p)if(!v.some(y=>y.p===x)){const [a,n]=x.split(':'),d=await ladeGesetz(a),j=d?normIdx(d,n):-1;v.push({p:x,grund:'von dir ergänzt',titel:j<0?'nicht im Gesetz gefunden':d.normen[j][1]})}
+  const ausBlatt=(t.blatt||[]).flatMap(b=>b.p);
+  for(const x of new Set([...t.p,...ausBlatt]))if(!v.some(y=>y.p===x)){const [a,n]=x.split(':'),d=await ladeGesetz(a),j=d?normIdx(d,n):-1;v.push({p:x,grund:ausBlatt.includes(x)?'steht in deinem Arbeitsblatt':'von dir ergänzt',titel:j<0?'nicht im Gesetz gefunden':d.normen[j][1]})}
   if(nr!==ansicht)return;
   show(`<h1>${esc(t.t)}</h1><p>Welche Paragraphen passen? Änderungen gelten sofort, auch im Lernzettel.</p><p class="leise-text" id="gemerkt" aria-live="polite"></p>
   ${v.map(x=>`<div class="vs"><label><input type="checkbox" data-p="${x.p}" ${t.p.includes(x.p)?'checked':''}><span><b>${esc(normName(x.p))}</b> ${esc(x.titel)}<small>${esc(x.grund)}</small></span></label>${btn('Lesen',`normdlg:${x.p}`)}</div>`).join('')||'<p>Dazu habe ich nichts gefunden. Trag die Paragraphen selbst ein.</p>'}
   <label>Weitere ergänzen<input id="mehr" placeholder="z. B. § 7 UStG"></label>
+  ${kannLesen()||(t.blatt||[]).length?`<h2>Arbeitsblätter</h2>${(t.blatt||[]).map((b,j)=>zeileBtn(esc(b.name),'ansehen',blattInfo(b),`blatt:${id}:${i}:${j}`)).join('')}${dateiKnopf(`${id}:${i}`,'PDF oder Foto hinzufügen')}`:''}
   ${btn('Fertig','tsave:'+p,'prim')}${btn('Karteikarten zu diesem Thema',`klern:karten:${id}:${i}`)}${btn('Quiz zu diesem Thema',`klern:quiz:${id}:${i}`)}`,'klausur')}
 function tsave(p){
   const [id,i]=p.split(':'),t=kl(id).themen[+i],n=liesNormen(document.getElementById('mehr').value);
@@ -1404,47 +1420,284 @@ async function klern(p){
   const auf=waehle(l);
   starte(auf,k.name,'klausur:'+id,art==='probe'?{rest:auf.length*60}:{})}
 
-/* ---------- Lernzettel ---------- */
-// Kurzfassung eines Paragraphen: beim passenden Thema die eigene, sonst die allgemeine
-function kurzfassung(p,th){
-  const eigene=th.map(x=>STICHPUNKTE[p+'@'+x[0]]).filter(Boolean);
-  return eigene.length?[...new Set(eigene.flat())]:STICHPUNKTE[p]}
-async function zettel(id){
-  stopp();merke(['zettel',id]);const k=kl(id),mein=ansicht;if(!k)return go('klausur');
-  let html='',text=`LERNZETTEL ${k.name}${k.datum?' ('+datumDe(k.datum)+')':''}\n`;const schon=new Map();
-  for(const [i,t] of k.themen.entries()){
-    const th=passendeThemen(t.t);
-    html+=`<section class="lz"><h2>${esc(t.t)}</h2>`;text+=`\n${t.t.toUpperCase()}\n`;
-    for(const p of t.p){
-      const [a,nr]=p.split(':'),d=await ladeGesetz(a),j=d?normIdx(d,nr):-1;if(j<0)continue;
-      const titel=kurz(d.normen[j][1],70),fertig=kurzfassung(p,th),schl=fertig?fertig.join('|'):p,vorher=schon.get(schl);
-      const punkte=vorher!==undefined?[`Steht schon bei „${k.themen[vorher].t}“`]:fertig||['Noch keine Kurzfassung. Im Glossar nachlesen.'];
-      if(vorher===undefined)schon.set(schl,i);
-      html+=`<button class="lznorm" data-a="normdlg:${p}"><b>${esc(normName(p))}</b> ${esc(titel)}${bild('buch')}</button><ul>${punkte.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
-      text+=`${normName(p)} ${titel}\n${punkte.map(x=>'- '+x).join('\n')}\n`}
-    const merken=[...new Set(th.flatMap(x=>x[4]||[]).map(x=>x.split('|')).filter(([p])=>t.p.includes(p)).map(x=>x[1]))];
-    if(merken.length){html+=`<p class="lzmerk"><b>Merken</b></p><ul>${merken.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;text+='Merken\n'+merken.map(x=>'- '+x).join('\n')+'\n'}
-    if(!t.p.length)html+='<p class="leise-text">Keine Paragraphen ausgewählt.</p>';
-    html+=`<details${t.notiz?' open':''}><summary>Eigene Notizen</summary><textarea rows="3" data-notiz="${i}" aria-label="Eigene Notizen zu ${esc(t.t)}">${esc(t.notiz||'')}</textarea></details></section>`;
-    if(t.notiz)text+=`Notizen: ${t.notiz}\n`}
-  if(mein!==ansicht)return;
-  show(`<h1>Lernzettel</h1><p>${esc(k.name)}. Tippe auf einen Paragraphen, um ihn im Glossar zu lesen.</p>${html}
-  ${btn('Text kopieren','kopie','prim')}<textarea id="ztext" rows="4" readonly aria-label="Lernzettel als Text"></textarea>
-  <p class="leise-text">Kurzfassungen sind KI-erstellt und fachlich noch nicht geprüft. Maßgeblich ist der Gesetzestext.</p>`,'klausur');
-  document.getElementById('ztext').value=text}
-document.addEventListener('input',e=>{const i=e.target.dataset&&e.target.dataset.notiz;if(i===undefined)return;
-  const st=history.state;if(st&&st[0]==='zettel'){kl(st[1]).themen[+i].notiz=e.target.value;save()}});
 // Haken bei einem Paragraphen wirkt sofort, auch im Lernzettel
 document.addEventListener('change',e=>{const p=e.target.dataset&&e.target.dataset.p,st=history.state;if(!p||!st||st[0]!=='thema')return;
   const [id,i]=st[1].split(':'),k=kl(id),t=k&&k.themen[+i];if(!t)return;
   t.p=e.target.checked?[...new Set([...t.p,p])]:t.p.filter(x=>x!==p);t.ok=true;save();
   document.getElementById('gemerkt').textContent=`Gespeichert: ${t.p.length?alsText(t.p):'kein Paragraph ausgewählt'}`});
 
-Object.assign(act,{klausur,kform,ksave,thema,tsave,zettel,klern,
+Object.assign(act,{klausur,kform,ksave,thema,tsave,klern,
   kzeile(){document.getElementById('tzs').insertAdjacentHTML('beforeend',zeileForm())},
   kweg(id){frage('Diese Klausur mit Notizen löschen?','Klausur löschen',()=>{S.klausuren=S.klausuren.filter(k=>k.id!==id);save();go('klausur')})},
   kopie(){const t=document.getElementById('ztext');t.select();const ok=document.execCommand('copy');document.querySelector('[data-a=kopie]').textContent=ok?'Kopiert ✔':'Bitte Text unten selbst kopieren'}});
 
+
+// Lernzettel anpassen: kürzen, Paragraphen vertiefen oder weglassen. Vertieft wird wörtlich aus dem Gesetz, ohne KI.
+
+/* ---------- Fokus: das Elementare aus dem Gesetzestext ---------- */
+const NAMEN=[['EStDV',/Einkommensteuer-Durchführungsverordnung/],['UStDV',/Umsatzsteuer-Durchführungsverordnung/],['LStDV',/Lohnsteuer-Durchführungsverordnung/],['GewStDV',/Gewerbesteuer-Durchführungsverordnung/],['ErbStG',/Erbschaftsteuer- und Schenkungsteuergesetz|Erbschaft- und Schenkungsteuergesetz/],['EStG',/Einkommensteuergesetz/],['KStG',/Körperschaftsteuergesetz/],['GewStG',/Gewerbesteuergesetz/],['UStG',/Umsatzsteuergesetz/],['AO',/Abgabenordnung/],['FGO',/Finanzgerichtsordnung/],['HGB',/Handelsgesetzbuch/],['BewG',/Bewertungsgesetz/],['GrEStG',/Grunderwerbsteuergesetz/],['GrStG',/Grundsteuergesetz/],['InvStG',/Investmentsteuergesetz/],['AStG',/Außensteuergesetz/],['StBerG',/Steuerberatungsgesetz/],['SolzG',/Solidaritätszuschlaggesetz/]];
+const STAMMGESETZ={EStDV:'EStG',LStDV:'EStG',UStDV:'UStG',GewStDV:'GewStG',ErbStDV:'ErbStG'};
+// Satzgrenzen, ohne an Abkürzungen zu trennen
+const saetze=s=>s.replace(/([a-zäöüß)“"]{2}[.;!?])\s+(?=[A-ZÄÖÜ§„])/g,(m,a,wo)=>/(^|[^a-zäöü])(bzw|ggf|inkl|exkl|evtl|vgl|gem|lt|ca|sog|zzgl|abzgl|max|mind|innergem|einschl|insb|Abs|Nr|Art)\.\s+$/.test(s.slice(Math.max(0,wo-10),wo)+m)?m:a+'\u0001').split('\u0001');
+// Im Text genannte Paragraphen; Verweise auf Gesetze außerhalb der App fallen weg
+const KETTE=/^(?:[\s,;]|Abs(?:atz(?:es)?\b|\.)?|S(?:atz|\.)|N(?:ummern?|r\.?)|Buchst(?:aben?|\.)|Halbsatz|Doppelbuchstaben?|Alternative|erster|zweiter|und|oder|bis|sowie|in Verbindung mit|i\.\s?V\.\s?m\.|\d+[a-z]?|[a-z]{1,2}\b\)?|§§?)*/;
+function verweise(t,abk){
+  const out=[],re=/§§?\s?(\d+[a-z]?(?:(?:\s?,\s?|\s(?:und|oder|bis)\s)(?:§\s?)?\d+[a-z]?(?![\d.]|\s?(?:Euro|Prozent|Nummer|Absatz)))*)/g;let m;
+  while(m=re.exec(t)){
+    let danach=t.slice(re.lastIndex,re.lastIndex+220),a=abk;danach=danach.slice(danach.match(KETTE)[0].length);
+    const g=danach.match(/^(?:des|der|dem)\s((?:[A-ZÄÖÜ][\wäöüß-]*\s(?:und\s)?){0,2}?(?:Gesetzbuch\w*|Gesetzes|Buche?s?|Richtlinie|Verordnung|[A-ZÄÖÜ][\wäöüß-]*(?:gesetz|ordnung)\w*))(?![\wäöüß])/),
+      k=danach.match(/^(?:[A-ZÄÖÜ][A-Za-zäöüß]{0,8}[GBOV])(?![\wäöüß])/),v=t.slice(0,m.index).match(/([A-ZÄÖÜ][A-Za-z]{1,8})[\s,(]*$/);
+    if(g){const n=NAMEN.find(x=>x[1].test(g[1]));a=n?n[0]:/^Gesetzes$/.test(g[1])?STAMMGESETZ[abk]:null}
+    else if(k)a=ABK.find(x=>x===k[0])||null;
+    else if(v&&ABK.includes(v[1]))a=v[1];
+    if(a)m[1].match(/\d+[a-z]?/g).forEach(n=>out.push(a+':'+n))}
+  return [...new Set(out)]}
+const EINHEIT=/\d[\d .]*(?:,\d+)?\s?(?:Euro|Prozent|Cent|vom Hundert)|(?:\d+|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|zwölf|fünfzehn|zwanzig|dreißig)\s(?:Stunden|Tagen?|Wochen?|Monaten?|Jahren?|Kalenderjahren?|Wirtschaftsjahren?)\b|\b(?:eines|einem) (?:Monats?|Jahr(?:es)?|Woche)\b|\b(?:\d+\.|zehnten|fünfzehnten) (?:Tag|Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)/;
+const AUSNAHME=/\b(gilt nicht|gelten nicht|ist nicht|sind nicht|nicht anzuwenden|es sei denn|mit Ausnahme|ausgenommen|abweichend von|ausgeschlossen|nur, wenn|nur dann|bleiben? außer Ansatz)\b/i;
+const VORBEI=/\b(?:bis zum|vor dem) \d+\. \w+ (?:19\d\d|20[01]\d|202[0-5])\b|\b(?:19\d\d|200\d|201\d)\b/;
+// Um die Fundstelle herum an Satzzeichen kürzen, Auslassungen sichtbar machen
+function ausschnitt(s,re,max=150){
+  s=s.trim();if(s.length<=max)return s;
+  const m=s.match(re),wo=m?m.index:0,ende=wo+(m?m[0].length:0);
+  let a=s.slice(0,wo).search(/[^,;:]*$/); let b=s.slice(ende).search(/[,;]\s/);b=b<0?s.length:ende+b;while(s[a]===' ')a++;
+  if(b-a>max){if(wo-a>max*.6)a=s.indexOf(' ',wo-Math.round(max*.6))+1;b=Math.min(b,a+max);if(b<s.length)b=Math.max(ende,s.lastIndexOf(' ',b))}
+  else for(;;){const n=s.slice(b+1).search(/[,;]\s|$/);if(b>=s.length||b+1+n-a>max)break;b=b+1+n}
+  if(b-a<70&&b<s.length){b=Math.min(s.length,a+max);if(b<s.length)b=s.lastIndexOf(' ',b)}
+  if(b-a<70&&a>0)a=s.indexOf(' ',Math.max(0,b-max))+1;
+  return (a>0?'… ':'')+s.slice(a,b).trim().replace(/[,;]$/,'')+(b<s.length?' …':'')}
+// Absätze mit Stellenangabe, Vorspann und Nummern der obersten Ebene
+function gliedere(n){
+  const e=new DOMParser().parseFromString(n[3],'text/html'),glatt=x=>x.textContent.replace(/\s+/g,' ').replace(/ vom \d+\. [A-Zä]\w+ \d{4} \((?:BGBl|ABl)[^)]*\)/g,'').trim();e.querySelectorAll('sup.s').forEach(x=>x.remove());e.querySelectorAll('.tab').forEach(x=>x.replaceWith(' [Tabelle] '));e.querySelectorAll('table').forEach(x=>x.replaceWith(' [Tabelle] '));e.querySelectorAll('dt,dd,div').forEach(x=>{x.prepend(' ');x.append(' ')});
+  return [...e.querySelectorAll('body>.p')].map(p=>{
+    const dl=[...p.children].find(x=>x.tagName==='DL'),nummern=[];
+    if(dl)[...dl.children].forEach((x,i)=>{if(x.tagName==='DT'&&dl.children[i+1])nummern.push([glatt(x),glatt(dl.children[i+1])])});
+    const rest=p.cloneNode(true),erste=[...rest.children].find(x=>x.tagName==='DL');rest.querySelectorAll('dl').forEach(x=>x.replaceWith(x===erste?' ¦ ':' … ¶ '));
+    const text=glatt(rest),m=text.match(/^\((\d+[a-z]?)\)\s*/),[vor,...nach]=text.slice(m?m[0].length:0).split('¦');
+    return {abs:m?'Abs. '+m[1]:'',vor:vor.trim(),nach:nach.join(' ').trim(),nummern}}).filter(x=>x.vor&&!/^\(weggefallen\)/.test(x.vor))}
+function wichtiges(d,i){
+  const teile=gliedere(d.normen[i]),zahlen=[],ausn=[],vorauss=[];
+  const nimm=(wo,s)=>{for(const satz of saetze(s)){
+    if(VORBEI.test(satz)||/:$/.test(satz))continue;
+    const z=EINHEIT.test(satz);
+    if(z)zahlen.push([wo,ausschnitt(satz,EINHEIT)]);else if(AUSNAHME.test(satz)&&satz.length>30)ausn.push([wo,ausschnitt(satz,AUSNAHME)])}};
+  for(const t of teile){
+    if(vorauss.length<2&&t.nummern.length>1&&t.nummern.length<9&&/(folgend\w*|wenn|soweit|sind|gilt|gelten|ist|muss|müssen|hat|Angaben)\b[^.]*:$/.test(t.vor)&&!t.nummern.every(x=>EINHEIT.test(x[1])))
+      vorauss.push([t.abs,ausschnitt(saetze(t.vor).pop().replace(/:$/,''),/$/,190)+':',t.nummern.filter(x=>!/^\(?weggefallen/.test(x[1])).map(x=>[x[0],kurz(x[1].replace(/[,;.]?\s*(und|oder)?$/,''),125)])]);
+    
+    // Endet der Vorspann mitten im Satz ("gilt nicht für"), gehören die Nummern dazu
+    const ganz=/[.:;]$/.test(t.vor)||!t.nummern.length;
+    nimm(t.abs,ganz?t.vor:[t.vor,...t.nummern.map(x=>x[0]+' '+x[1])].join(' '));if(ganz)t.nummern.forEach(x=>nimm([t.abs,'Nr. '+x[0].replace(/\.$/,'')].filter(Boolean).join(' '),x[1]));t.nach.split('¶').forEach(x=>nimm(t.abs,x.trim()))}
+  // Reihum aus jedem Absatz, damit lange erste Absätze die späteren nicht verdrängen
+  const einmal=(l,n)=>{const e=[...new Map(l.map(x=>[x[1],x])).values()],je={};
+    return e.map((x,i)=>[je[x[0].split(' Nr.')[0]]=(je[x[0].split(' Nr.')[0]]||0)+1,i]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,n).map(x=>x[1]).sort((a,b)=>a-b).map(i=>e[i])};
+  const kern=vorauss.length||zahlen.length+ausn.length>2?[]:teile.slice(0,2).map(t=>[t.abs,kurz(saetze(t.vor)[0].replace(/¶.*/,''),220)]);
+  return {kern,tabelle:/<table/.test(d.normen[i][3]),vorauss,zahlen:einmal(zahlen,8),ausn:einmal(ausn,3),verweise:verweise(teile.map(t=>[t.vor,...t.nummern.map(x=>x[1]),t.nach].join(' ')).join(' ').replace(/¶/g,''),d.abk).filter(p=>p!==d.abk+':'+d.normen[i][0].slice(2)&&(!p.startsWith(d.abk+':')||normIdx(d,p.split(':')[1])>=0)).slice(0,10)}}
+
+/* ---------- Anpassungen je Klausur ---------- */
+const lzVon=k=>({kurz:false,fokus:[],ohne:[],...(k.lz||{})});
+const normenDer=k=>[...new Set(k.themen.flatMap(t=>t.p))];
+// "6a" ohne Gesetz ist eindeutig, wenn die Klausur nur einen § 6a enthält
+function loese(s,k){const n=liesNormen(s),da=normenDer(k),offen=[];
+  n.offen.forEach(x=>{const t=da.filter(p=>p.split(':')[1]===x);if(t.length===1)n.p.push(t[0]);else offen.push(x)});
+  return {p:[...new Set(n.p)],offen,leer:!s.trim()}}
+const zettelmenu=id=>{const k=kl(id);if(!k)return go('klausur');
+  wahl('Lernzettel',[['Lernzettel öffnen','prim',()=>zettel(id)],['Lernzettel bearbeiten','',()=>zettelform(id)]])};
+// p ist 'k1' oder 'k1:z', wenn der Lernzettel schon offen war; dann führt Speichern dorthin zurück
+function zettelform(p){
+  const id=p.split(':')[0];stopp();merke(['zettelform',p]);const k=kl(id);if(!k)return go('klausur');const lz=lzVon(k),da=normenDer(k);
+  const feld=(art,titel,hilfe,platz)=>`<section class="lzopt"><h2>${titel}</h2><label>${hilfe}<input id="lz-${art}" value="${esc(alsText(lz[art]))}" placeholder="${platz}" autocomplete="off"></label>
+    ${da.length?`<details><summary>Aus deiner Klausur antippen</summary><div class="chips">${da.map(p=>`<button class="chip" data-a="lzchip:${art}:${p}" aria-pressed="${lz[art].includes(p)}">${esc(normName(p))}</button>`).join('')}</div></details>`:''}</section>`;
+  show(`<h1>Lernzettel bearbeiten</h1><p>${esc(k.name)}</p>
+  <section class="lzopt"><h2>Kürzen</h2><label class="haken"><input type="checkbox" id="lz-kurz"${lz.kurz?' checked':''}><span>Lernzettel kürzen<small>Nur der wichtigste Stichpunkt je Paragraph</small></span></label></section>
+  ${feld('fokus','Fokus auf Paragraphen','Diese werden ausführlicher: Zahlen, Voraussetzungen, Ausnahmen, Verweise','[hier Paragraphen eintragen, z. B. § 6a UStG]')}
+  ${feld('ohne','Paragraphen weglassen','Diese fehlen im Lernzettel, bleiben aber in Karten und Quiz','[hier Paragraphen eintragen, z. B. § 18 UStG]')}
+  ${btn('Speichern und öffnen','lzsave:'+p,'prim')}${k.lz?btn('Alles zurücksetzen','lzweg:'+p):''}`,'klausur')}
+async function lzsave(p0){
+  const [id,von]=p0.split(':'),k=kl(id),e={kurz:document.getElementById('lz-kurz').checked},da=normenDer(k);
+  for(const [art,titel] of [['fokus','Fokus'],['ohne','Weglassen']]){const n=loese(document.getElementById('lz-'+art).value,k);
+    if(n.offen.length)return meldung(`${titel}: Bei § ${n.offen[0]} fehlt das Gesetz, z. B. § ${n.offen[0]} UStG.`);
+    if(!n.leer&&!n.p.length)return meldung(`${titel}: Darin habe ich keinen Paragraphen erkannt. Schreib zum Beispiel § 6a UStG.`);
+    for(const p of n.p){const [a,x]=p.split(':'),d=await ladeGesetz(a);if(d&&normIdx(d,x)<0)return meldung(`${titel}: ${normName(p)} gibt es im Gesetz nicht.`)}
+    e[art]=n.p}
+  const doppelt=e.fokus.find(p=>e.ohne.includes(p));if(doppelt)return meldung(`${normName(doppelt)} steht bei Fokus und bei Weglassen. Bitte nur eins davon.`);
+  const fremd=e.ohne.find(p=>!da.includes(p));if(fremd)return meldung(`${normName(fremd)} kommt in dieser Klausur gar nicht vor.`);
+  if(e.kurz||e.fokus.length||e.ohne.length)k.lz=e;else delete k.lz;
+  save();if(von)return history.back();history.replaceState(['zettel',id],'');zurueck=true;zettel(id);zurueck=false}
+
+/* ---------- Lernzettel ---------- */
+// Kurzfassung eines Paragraphen: beim passenden Thema die eigene, sonst die allgemeine
+function kurzfassung(p,th){
+  const eigene=th.map(x=>STICHPUNKTE[p+'@'+x[0]]).filter(Boolean);
+  return eigene.length?[...new Set(eigene.flat())]:STICHPUNKTE[p]}
+const fett=s=>esc(s).replace(new RegExp(EINHEIT.source,'g'),'<b>$&</b>');
+const stelle=([wo,s])=>`<li>${wo?`<b>${esc(wo)}:</b> `:''}${fett(s)}</li>`;
+function vertiefung(d,i){
+  const w=wichtiges(d,i),teil=(t,l)=>l.length?`<h4>${t}</h4><ul>${l.map(stelle).join('')}</ul>`:'',zeilen=(t,l)=>l.length?`  ${t}:\n${l.map(([wo,s])=>`  - ${wo?wo+': ':''}${s}`).join('\n')}\n`:'';
+  return {html:`<div class="fokus">${teil('Kern',w.kern)}${w.vorauss.map(([wo,s,l])=>`<h4>${esc(wo)}</h4><p>${esc(s)}</p><ul class="num">${l.map(([n,x])=>`<li><b>${esc(n)}</b><span>${fett(x)}</span></li>`).join('')}</ul>`).join('')}${teil('Zahlen und Fristen',w.zahlen)}${teil('Ausnahmen',w.ausn)}
+    ${w.tabelle?'<p class="leise-text">Dazu gehört eine Tabelle, die steht im Glossar.</p>':''}${w.verweise.length?`<h4>Verweist auf</h4><div class="chips">${w.verweise.map(p=>btn(esc(normName(p)),'normdlg:'+p,'chip')).join('')}</div>`:''}<small>Auszüge wörtlich aus dem Gesetz, automatisch ausgewählt</small></div>`,
+    text:zeilen('Kern',w.kern)+w.vorauss.map(([wo,s,l])=>`  ${wo} ${s}\n${l.map(x=>'  '+x.join(' ')).join('\n')}\n`).join('')+zeilen('Zahlen und Fristen',w.zahlen)+zeilen('Ausnahmen',w.ausn)+(w.verweise.length?`  Verweist auf: ${alsText(w.verweise)}\n`:'')}}
+async function zettel(id){
+  stopp();merke(['zettel',id]);const k=kl(id),mein=ansicht;if(!k)return go('klausur');
+  const lz=lzVon(k),li=l=>`<ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`,tx=l=>l.map(x=>'- '+x).join('\n')+'\n';
+  let html='',text=`LERNZETTEL ${k.name}${k.datum?' ('+datumDe(k.datum)+')':''}\n`;const schon=new Map(),vertieft=new Set();
+  // Ein Paragraph mit Stichpunkten, auf Wunsch vertieft; dazu passende Sätze aus Arbeitsblättern
+  const norm=async(p,th,i,vomBlatt=[])=>{
+    const [a,nr]=p.split(':'),d=await ladeGesetz(a),j=d?normIdx(d,nr):-1;if(j<0)return;
+    const imFokus=lz.fokus.includes(p),titel=kurz(d.normen[j][1],70),fertig=kurzfassung(p,th),schl=fertig?fertig.join('|'):p,vorher=schon.get(schl);
+    if(vorher!==undefined&&lz.kurz&&!vomBlatt.length)return;
+    const punkte=vorher!==undefined?[`Steht schon bei „${vorher}“`]:!fertig?['Noch keine Kurzfassung. Im Glossar nachlesen.']:lz.kurz&&!imFokus?fertig.slice(0,1):fertig;
+    if(vorher===undefined)schon.set(schl,i);
+    const mehr=imFokus&&!vertieft.has(p)?vertiefung(d,j):null;if(mehr)vertieft.add(p);
+    const ab=lz.kurz&&!imFokus?vomBlatt.slice(0,1):vomBlatt;
+    html+=`<button class="lznorm" data-a="normdlg:${p}"><b>${esc(normName(p))}</b> ${esc(titel)}${bild('buch')}</button><ul>${punkte.map(x=>`<li>${esc(x)}</li>`).join('')}${ab.map(x=>`<li class="ab"><b>Arbeitsblatt:</b> ${esc(x)}</li>`).join('')}</ul>${mehr?mehr.html:''}`;
+    text+=`${normName(p)} ${titel}\n${tx([...punkte,...ab.map(x=>'Arbeitsblatt: '+x)])}${mehr?mehr.text:''}`};
+  for(const [i,t] of k.themen.entries()){
+    const th=passendeThemen(t.t),da=t.p.filter(p=>!lz.ohne.includes(p));
+    html+=`<section class="lz"><h2>${esc(t.t)}</h2>`;text+=`\n${t.t.toUpperCase()}\n`;
+    // Sätze aus Arbeitsblättern stehen beim genannten Paragraphen; ist der abgewählt, fallen sie weg
+    const zu={},frei=[];
+    for(const b of t.blatt||[]){const haupt=(b.p[0]||'').split(':')[0],rest=[];
+      for(const x of b.punkte){const n=blattNormen(x,haupt).filter(p=>b.p.includes(p)||da.includes(p)),wo=n.find(p=>da.includes(p));if(wo)(zu[wo]??=[]).push(x);else if(!n.length)rest.push(x)}
+      if(rest.length)frei.push([b.name,lz.kurz?rest.slice(0,3):rest])}
+    for(const p of da)await norm(p,th,t.t,zu[p]);
+    const merken=[...new Set(th.flatMap(x=>x[4]||[]).map(x=>x.split('|')).filter(([p])=>da.includes(p)).map(x=>x[1]))].slice(0,lz.kurz?2:99);
+    if(merken.length){html+=`<p class="lzmerk"><b>Merken</b></p>${li(merken)}`;text+='Merken\n'+tx(merken)}
+    for(const [name,l] of frei){html+=`<p class="lzmerk"><b>Aus deinem Arbeitsblatt</b> <small>${esc(name)}</small></p>${li(l)}`;text+=`Aus dem Arbeitsblatt ${name}\n${tx(l)}`}
+    if(!da.length&&!frei.length)html+='<p class="leise-text">Keine Paragraphen ausgewählt.</p>';
+    html+=`<details${t.notiz?' open':''}><summary>Eigene Notizen</summary><textarea rows="3" data-notiz="${i}" aria-label="Eigene Notizen zu ${esc(t.t)}">${esc(t.notiz||'')}</textarea></details></section>`;
+    if(t.notiz)text+=`Notizen: ${t.notiz}\n`}
+  const extra=lz.fokus.filter(p=>!normenDer(k).includes(p));
+  if(extra.length){html+='<section class="lz"><h2>Zusätzlich im Fokus</h2>';text+='\nZUSÄTZLICH IM FOKUS\n';for(const p of extra)await norm(p,[],'Zusätzlich im Fokus');html+='</section>'}
+  if(mein!==ansicht)return;
+  const an=[lz.kurz?'gekürzt':'',lz.fokus.length?'Fokus auf '+alsText(lz.fokus):'',lz.ohne.length?'ohne '+alsText(lz.ohne):''].filter(Boolean).join(' · ');
+  show(`<h1>Lernzettel</h1><p>${esc(k.name)}. Tippe auf einen Paragraphen, um ihn im Glossar zu lesen.</p>
+  ${an?`<p class="lzan"><b>Angepasst:</b> ${esc(an)}</p>`:''}${btn('Lernzettel bearbeiten',`zettelform:${id}:z`,'klein')}${html}
+  ${btn('Text kopieren','kopie','prim')}<textarea id="ztext" rows="4" readonly aria-label="Lernzettel als Text"></textarea>
+  <p class="leise-text">Kurzfassungen sind KI-erstellt und fachlich noch nicht geprüft. Maßgeblich ist der Gesetzestext.</p>`,'klausur');
+  document.getElementById('ztext').value=text}
+document.addEventListener('input',e=>{const i=e.target.dataset&&e.target.dataset.notiz;if(i===undefined)return;
+  const st=history.state;if(st&&st[0]==='zettel'){kl(st[1]).themen[+i].notiz=e.target.value;save()}});
+Object.assign(act,{zettel,zettelmenu,zettelform,lzsave,
+  lzweg(p){delete kl(p.split(':')[0]).lz;save();zurueck=true;zettelform(p);zurueck=false},
+  // Antippen trägt den Paragraphen ins Feld ein oder nimmt ihn wieder heraus
+  lzchip(w){const [art,...r]=w.split(':'),p=r.join(':'),f=document.getElementById('lz-'+art),k=kl(history.state[1].split(':')[0]),n=loese(f.value,k),da=n.p.includes(p);
+    if(n.offen.length)return meldung(`Bei § ${n.offen[0]} fehlt noch das Gesetz.`);
+    f.value=alsText(da?n.p.filter(x=>x!==p):[...n.p,p]);document.querySelectorAll('[data-a]').forEach(b=>{if(b.dataset.a==='lzchip:'+w)b.setAttribute('aria-pressed',String(!da))})}});
+
+// Arbeitsblätter: PDF oder Foto auf dem Gerät lesen, Merksätze und Paragraphen herausziehen. Die Datei selbst wird nicht gespeichert.
+const LESER='pdf-leser.js?v=1', BLATT_MAX=5, PUNKTE_MAX=20;
+const kannLesen=()=>!!window.WEB&&/^http/.test(location.protocol);
+
+/* ---------- Aus Text werden Stichpunkte ---------- */
+const GES=ABK.join('|');
+// Die Texterkennung liest das Zeichen § oft als 8, $ oder 3
+function repariere(t){
+  t=t.replace(/\u00ad/g,'').replace(/[\u2010\u2011]/g,'-').replace(/[ \t]+/g,' ').replace(/\bU[S5][tIl1][GC6]\b/g,'UStG').replace(/\bE[S5][tIl1][GC6]\b/g,'EStG');
+  const folgt=`(?=\\s*(?:Abs\\b|Absatz|Nr\\.|Satz\\b|S\\.\\s?\\d|(?:(?:,|und|bis|\\+)\\s*\\d+[a-z]?\\s*)*(?:${GES})\\b))`;
+  return t.replace(/(^|[\s(])[$§8]\s?[lI|]([a-f]?)(?=\s(?:Abs\b|Abs\.|Nr\.|Satz\b))/gm,'$1§ 1$2').replace(/\$\s?(?=\d)/g,'§ ').replace(new RegExp(`(^|[\\s(„"])(?:88|8&|&8)\\s?(\\d{1,3}[a-z]?\\s*(?:,|und|bis)\\s*\\d)`,'gm'),'$1§§ $2')
+    .replace(new RegExp(`(^|[^§\\d.,]\\s|[\\n(„"])[8&35S]\\s+(\\d{1,3}[a-z]?)${folgt}`,'gm'),'$1§ $2').replace(new RegExp(`(^|[\\n(„"]|(?:nach|gem\\.|gemäß|laut|lt\\.|aus|in|des|der|vgl\\.)\\s)8(\\d{1,2}[a-z]?)${folgt}`,'gm'),'$1§ $2').replace(/§\s?(?=\d)/g,'§ ')}
+// Zeilen zu Sätzen verbinden. Neuer Punkt: Aufzählungszeichen, Leerzeile, Satzende oder wenn die Zeile davor sichtbar früher endet
+const ABKUERZUNG=/(^|[^a-zäöü])(Abs|Nr|S|Art|bzw|ggf|inkl|zzgl|vgl|gem|lt|ca|z\.\s?B|i\.\s?S\.\s?d|i\.\s?V\.\s?m|u\.\s?a|d\.\s?h)\.$/;
+// So endet kein Satz und kein Stichpunkt, die nächste Zeile gehört also dazu
+const OFFEN=/[\s(](der|die|das|des|dem|den|ein|eine[rmns]?|und|oder|für|von|vom|zum|zur|zu|im|ins?|am|an|auf|aus|bei|beim|mit|nach|als|ist|sind|wird|werden|sowie|durch|über|unter|bis|wenn|dass|nicht|§§?)$|,$|(Abs\.|Nr\.|Satz|§|Buchst\.)\s?\w{1,3}$|\([^()]{0,60}$/;
+function einheiten(t){
+  const zeilen=t.split('\n').map(x=>x.trim()),breit=Math.max(50,...zeilen.map(x=>Math.min(130,x.length)));
+  const roh=[];let frei=true,vorher=0;
+  for(const z of zeilen){
+    let s=z;if(!s){frei=true;continue}
+    const m=s.match(/^(?:[•●▪◦■□➢➔→»«°·*–—>-]|[eo](?=\s[A-ZÄÖÜ]))\s*/);if(m)s=s.slice(m[0].length).trim();if(!s)continue;
+    const v=roh[roh.length-1],klein=/^[a-zäöüß]/.test(s),satzende=v&&/[.:!?]$/.test(v.s)&&!ABKUERZUNG.test(v.s),voll=vorher>=breit*.6&&vorher+1+s.split(' ')[0].length>=breit*.88||v&&OFFEN.test(v.s);
+    if(!v||m||/^(\d{1,2}[.)]|[a-z]\))\s/.test(s)&&!/^\d+\.\s(Tag|Monat|Januar|Februar|März|April|Mai|Juni|Juli|August|Sept|Okt|Nov|Dez)/.test(s)||satzende||/_{3}|\.{5}/.test(v.s)||!klein&&(frei&&!s.startsWith('(')||!voll&&!ABKUERZUNG.test(v.s)))roh.push({s,punkt:!!m});
+    else if(/[a-zäöüß]-$/.test(v.s)&&klein&&!/^(und|oder|bzw)\b/.test(s))v.s=v.s.slice(0,-1)+s;else v.s+=' '+s;
+    frei=false;vorher=z.length}
+  // "Voraussetzungen:" mit kurzen Punkten darunter wird ein Satz, eine Überschrift vor einer Zahl wird vorangestellt
+  const out=[];
+  for(let i=0;i<roh.length;i++){let {s}=roh[i];
+    if(/:$/.test(s)&&s.length<=70){const l=[];while(roh[i+1]&&roh[i+1].punkt&&roh[i+1].s.length<=80&&(s+l.join(', ')+roh[i+1].s).length<220)l.push(roh[++i].s.replace(/[,;.]$/,''));if(l.length)s+=' '+l.join(', ')}
+    const v=out[out.length-1];
+    if(v&&/^\d+([.,]\d+)?\s?(€|%|Euro|Prozent|Monat|Tag|Jahr)/.test(s)&&v.length<45&&!/[.:!?]$/.test(v))out[out.length-1]=v+': '+s;else out.push(s)}
+  return out.flatMap(saetze).map(x=>x.replace(/\s+/g,' ').trim())}
+const AUFGABE_SATZ=/^(\d{1,2}[.)]|[a-z]\))?\s*((Nennen|Bilden|Erläutern|Erklären|Beschreiben|Berechnen|Ermitteln|Begründen|Prüfen|Beurteilen|Entscheiden|Geben|Füllen|Ergänzen|Kreuzen|Ordnen|Lösen|Buchen|Vervollständigen|Stellen|Notieren|Bearbeiten|Lesen|Markieren|Unterscheiden|Vergleichen|Formulieren|Tragen) Sie\b|(Nenne|Bilde|Erläutere|Erkläre|Beschreibe|Berechne|Ermittle|Begründe|Prüfe|Beurteile|Entscheide|Ergänze|Kreuze|Ordne|Löse|Buche|Notiere|Vergleiche)\b)|\?$/;
+const KOPFZEILE=/^(Name|Klasse|Datum|Seite \d|Seitel|Lehrkraft|Fach|Schule|Arbeitsblatt|Lösung|Aufgaben?\b|Quelle|©|www\.|https?:)|_{3}|\.{5}|\bSeite \d+ von \d+|\bKlasse:/i;
+const SIGNAL=/^(Merke|Beachte|Achtung|Wichtig|Definition|Hinweis|Regel|Grundsatz|Ausnahme|Voraussetzung(en)?|Faustregel)\b/i;
+const AUSSAGE=/\b(ist|sind|gilt|gelten|beträgt|betragen|liegt|heißt|bedeutet|versteht man|bezeichnet|muss|müssen|darf|dürfen|entsteht|unterliegt|steuerbar\w*|steuerfrei\w*|steuerpflichtig\w*|abziehbar|Voraussetzung\w*|Bemessungsgrundlage|Steuersatz|Ort der|Frist|innerhalb|höchstens|mindestens|Pauschale|Pauschbetrag|Freibetrag|Freigrenze|je|pro)\b/;
+const FALL=/\b(GmbH|AG|KG|OHG|GbR|UG|Herr|Frau|Mandant\w*|e\.\s?K\.|kauft|verkauft|bestellt|liefert an|überweist)\b/;
+function bewerte(s,stamm){
+  if(s.length<22||KOPFZEILE.test(s)||AUFGABE_SATZ.test(s))return 0;
+  const w=s.match(/[A-Za-zÄÖÜäöüß]{3,}/g)||[];
+  if(w.length<3||s.replace(/[A-Za-zÄÖÜäöüß0-9\s.,;:()§%€„“"'\/–-]/g,'').length>s.length*.06||w.filter(x=>/[aeiouyäöü]/i.test(x)).length<w.length*.8)return 0;
+  const k=s.toLowerCase();
+  return (/§/.test(s)?3:0)+(SIGNAL.test(s)?3:0)+(/^[A-ZÄÖÜ][A-Za-zÄÖÜäöüß -]{3,45}:\s\S/.test(s)?2:0)+(AUSSAGE.test(s)?2:0)+(/\d\s?(%|€|Euro|Prozent)|\b\d+\.?\s(Tag|Monat|Jahr)/.test(s)?2:0)+(stamm.some(x=>k.includes(x))?1:0)+(/steuer|zoll|unternehm/i.test(s)?1:0)-(FALL.test(s)?4:0)-(/[.!:)“"%€a-zäöüß]$/.test(s)?0:1)}
+const themaStamm=t=>klein(t).split(/[^a-zäöüß]+/).filter(w=>w.length>4).map(w=>w.length>6?w.replace(/(en|er|es|e|n|s)$/,''):w);
+// Alle genannten Paragraphen; ohne Gesetz dahinter zählt das im Blatt am häufigsten genannte
+function blattNormen(t,haupt){
+  if(!haupt){const n={};(t.match(new RegExp(`\\b(?:${GES})\\b`,'g'))||[]).forEach(a=>n[a]=(n[a]||0)+1);haupt=Object.keys(n).sort((a,b)=>n[b]-n[a])[0]||''}
+  return verweise(t,haupt).filter(p=>!p.startsWith(':'))}
+async function auswerten(text,thema){
+  text=repariere(text);
+  const st=themaStamm(thema),alle=einheiten(text).map((s,i)=>[bewerte(s,st),i,s]).filter(x=>x[0]>=3),schon=new Set();
+  const punkte=alle.sort((a,b)=>b[0]-a[0]||a[1]-b[1]).filter(x=>{const k=x[2].toLowerCase().replace(/[^a-zäöüß0-9]/g,'').slice(0,60);return !schon.has(k)&&schon.add(k)}).slice(0,8).sort((a,b)=>a[1]-b[1]).map(x=>kurz(x[2].replace(/^(\d{1,2}[.)]|[a-z]\))\s+/,''),230));
+  const p=[];for(const x of blattNormen(text)){const [a,n]=x.split(':'),d=await ladeGesetz(a);if(d&&normIdx(d,n)>=0)p.push(x)}
+  return {punkte,p:p.slice(0,40),text}}
+
+/* ---------- Datei lesen ---------- */
+let leser=null;
+const ladeLeser=()=>leser??=new Promise((ok,nein)=>{
+  const s=document.createElement('script');s.src=LESER;s.onload=()=>window.PDFLESER?ok(PDFLESER):nein(Error('Der PDF-Leser ist unvollständig geladen. Bitte lade die Seite neu.'));
+  s.onerror=async()=>{let t='Der PDF-Leser konnte nicht geladen werden. Beim ersten Mal brauchst du dafür Internet.';
+    try{const r=await fetch(LESER,{method:'HEAD'});if(r.status===404)t='Die Datei pdf-leser.js fehlt auf der Webseite. Sie muss neben der index.html hochgeladen werden.'}catch(e){}
+    leser=null;s.remove();nein(Error(t))};document.head.append(s)});
+const FEHLER=e=>/Password/i.test(e.name+e.message)?'Diese PDF ist mit einem Passwort geschützt.':/InvalidPDF|MissingPDF|Invalid PDF/i.test(e.name+e.message)?'Die PDF ist beschädigt oder keine echte PDF-Datei.':/decode|InvalidState|ImageBitmap/i.test(e.name+e.message)?'Dieses Bild kann der Browser nicht öffnen. Mach einen Screenshot davon und nimm den.':/^(Der PDF-Leser|Die Datei pdf)/.test(e.message)?e.message:'Die Datei konnte nicht gelesen werden. Technischer Grund: '+String(e.message||e).slice(0,140);
+const blattText=new Map();
+// Liefert {name,punkte,p,hinweis} oder null (Abbruch, Fehler oder nichts gefunden)
+async function liesBlatt(datei,thema){
+  if(!kannLesen()){meldung('Arbeitsblätter einlesen geht zurzeit nur auf der Webseite, noch nicht in der Android-App.');return null}
+  if(datei.size>40e6){meldung('Die Datei ist größer als 40 MB. Teile sie auf oder mach Fotos der wichtigen Seiten.');return null}
+  if(!/^(application\/pdf|image\/)/.test(datei.type)&&!/\.(pdf|jpe?g|png|webp|heic)$/i.test(datei.name)){meldung('Bitte eine PDF-Datei oder ein Foto auswählen.');return null}
+  const abbruch={},zu=()=>{abbruch.stopp=true};
+  box.innerHTML=`<h2>Arbeitsblatt wird gelesen</h2><p id="lstand" aria-live="polite">Leser wird geladen, beim ersten Mal rund 3 MB</p><progress aria-label="läuft"></progress><p class="leise-text">Alles passiert auf deinem Gerät. Gescannte Seiten brauchen je einige Sekunden.</p>${btn('Abbrechen','box:zu','leise')}`;
+  if(!box.open)box.showModal();box.addEventListener('close',zu,{once:true});
+  try{
+    const L=await ladeLeser(),r=await L.lies(datei,t=>{const e=document.getElementById('lstand');if(e)e.textContent=t},abbruch);
+    if(abbruch.stopp)return null;
+    const a=await auswerten(r.seiten.join('\n\n'),thema);if(abbruch.stopp)return null;
+    box.removeEventListener('close',zu);box.close();
+    if(a.text.replace(/\s/g,'').length<20){meldung('In der Datei war kein Text zu erkennen. Bei Fotos hilft: gerade von oben, gutes Licht, das Blatt füllt das Bild.');return null}
+    const name=text(datei.name.replace(/\.[a-z0-9]{2,5}$/i,'').replace(/[_]+/g,' ').trim(),80)||'Arbeitsblatt',sicher=r.sicher.length?Math.min(...r.sicher):100;
+    const b={name,punkte:a.punkte,p:a.p};blattText.set(b,{text:a.text.trim(),hinweis:[sicher<70?'Die Schrift war schlecht lesbar, schau die Punkte bitte genau durch.':'',r.mehr?`Gelesen wurden nur die ersten 20 Seiten, ${r.mehr} weitere nicht.`:''].filter(Boolean).join(' ')});
+    return b
+  }catch(e){box.removeEventListener('close',zu);if(!abbruch.stopp)meldung(FEHLER(e));return null}}
+
+/* ---------- Bedienung ---------- */
+const dateiKnopf=(ziel,t='PDF oder Foto')=>kannLesen()?`<label class="datei">${bild('klammer')}<span>${t}</span><input type="file" accept="application/pdf,image/*" data-blatt="${ziel}"></label>`:'';
+const blattInfo=b=>`${b.punkte.length?mz(b.punkte.length,'Stichpunkt','Stichpunkte'):'keine Stichpunkte gefunden'}${b.p.length?', '+esc(alsText(b.p)):''}`;
+// Im Formular hängen neue Blätter an der Zeile, gespeichert wird erst mit der Klausur
+function zeigeZeile(z){const n=[...z.parentNode.children].indexOf(z);z.querySelector('.fb').innerHTML=(z.blatt||[]).map((b,i)=>`<div class="blatt"><p><b>${esc(b.name)}</b><small>${blattInfo(b)}</small></p><button class="rund" data-a="blattraus:${n}:${i}" aria-label="Arbeitsblatt entfernen">${bild('x')}</button></div>`).join('')}
+document.addEventListener('change',async e=>{const ziel=e.target.dataset&&e.target.dataset.blatt,f=ziel&&e.target.files[0];if(!f)return;
+  const z=e.target.closest('.tz'),nr=ansicht;e.target.value='';
+  if(z){if((z.blatt||[]).length>=BLATT_MAX)return meldung(`Je Thema gehen höchstens ${BLATT_MAX} Arbeitsblätter.`);
+    const b=await liesBlatt(f,z.querySelector('.ft').value);if(!b||nr!==ansicht)return;
+    b.neu=true;(z.blatt??=[]).push(b);zeigeZeile(z);return}
+  const [id,i]=ziel.split(':'),t=kl(id)&&kl(id).themen[+i];if(!t)return;
+  if((t.blatt||[]).length>=BLATT_MAX)return meldung(`Je Thema gehen höchstens ${BLATT_MAX} Arbeitsblätter.`);
+  const b=await liesBlatt(f,t.t);if(!b||nr!==ansicht)return;
+  (t.blatt??=[]).push(b);t.p=[...new Set([...t.p,...b.p])];save();blatt(`${id}:${i}:${t.blatt.length-1}`)});
+
+// Ein eingelesenes Blatt ansehen und berichtigen
+function blatt(p){
+  const [id,i,j]=p.split(':'),t=kl(id)&&kl(id).themen[+i],b=t&&(t.blatt||[])[+j];if(!b)return go('klausur');
+  stopp();merke(['blatt',p]);const roh=blattText.get(b);
+  show(`<h1>${esc(b.name)}</h1><p>Arbeitsblatt zu „${esc(t.t)}“. Diese Punkte kommen in den Lernzettel.</p>
+  ${roh&&roh.hinweis?`<p class="hinweis">${esc(roh.hinweis)}</p>`:''}${b.punkte.length?'':'<p class="hinweis">Ich habe Text gefunden, aber keine Merksätze erkannt. Schreib die wichtigen Punkte selbst hinein.</p>'}
+  <label>Stichpunkte, je Zeile einer<textarea id="bpunkte" rows="${Math.max(6,Math.min(18,b.punkte.length*3))}">${esc(b.punkte.join('\n'))}</textarea></label>
+  <p><b>Erkannte Paragraphen:</b> ${b.p.length?esc(alsText(b.p)):'keine'}</p>
+  ${roh?`<details><summary>Ganzen erkannten Text zeigen</summary><p class="leise-text">Nur bis du die Seite neu lädst. Fehlt etwas, kopier es oben hinein.</p><pre class="roh">${esc(roh.text)}</pre></details>`:''}
+  ${btn('Speichern','blattsave:'+p,'prim')}${btn('Arbeitsblatt entfernen','blattweg:'+p,'warn')}
+  <p class="leise-text">Automatisch herausgezogen, nicht von einem Menschen geprüft. Vergleich Zahlen und Paragraphen mit deinem Blatt.</p>`,'klausur')}
+Object.assign(act,{blatt,
+  blattraus(w){const [n,i]=w.split(':'),z=document.getElementById('tzs').children[+n];z.blatt.splice(+i,1);zeigeZeile(z)},
+  blattsave(p){const [id,i,j]=p.split(':'),b=kl(id).themen[+i].blatt[+j];b.punkte=document.getElementById('bpunkte').value.split('\n').map(x=>text(x.replace(/^[-•*]\s*/,'').trim(),300)).filter(Boolean).slice(0,PUNKTE_MAX);save();history.back()},
+  blattweg(p){const [id,i,j]=p.split(':');frage('Dieses Arbeitsblatt aus dem Lernzettel entfernen? Die Paragraphen beim Thema bleiben.','Entfernen',()=>{kl(id).themen[+i].blatt.splice(+j,1);save();history.back()})}});
 
 // Start der App
 // Update-Fenster: zeigt einmal je Gerät, was seit dem letzten Besuch neu ist
