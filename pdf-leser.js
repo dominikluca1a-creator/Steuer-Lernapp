@@ -17,13 +17,16 @@ class Teile{async fetch({filename}){const t=TEILE.wasm[filename];if(!t)throw Err
 // Texterkennung in einem eigenen Arbeiter, damit die Seite bedienbar bleibt
 const ARBEITER=`;let api,M;onmessage=async e=>{try{
   if(e.data.deu){M=await TesseractCore();M.FS.writeFile('deu.traineddata',e.data.deu);api=new M.TessBaseAPI();if(api.Init(null,'deu'))throw Error('Sprache nicht geladen');postMessage({ok:1});return}
-  M.FS.writeFile('/input',e.data.bild);api.SetPageSegMode(e.data.modus||3);api.SetImageFile();const t=api.GetUTF8Text(),s=api.MeanTextConf();postMessage({text:t,sicher:s})}
+  M.FS.writeFile('/input',e.data.bild);api.SetPageSegMode(e.data.modus||3);api.SetImageFile();const t=api.GetUTF8Text(),s=api.MeanTextConf(),z=api.GetTSVText(0);postMessage({text:t,sicher:s,worte:z.split('\\n').map(l=>l.split('\\t')).filter(l=>l[0]==='5'&&+l[10]>=30&&(l[11]||'').trim()).map(l=>l.slice(6,10).map(Number))})}
   catch(x){postMessage({fehler:String(x&&x.message||x)})}}`;
 function erkenner(){
-  const w=new Worker(adresse(TEILE.ocr+ARBEITER));
-  const frag=(d,tr)=>new Promise((ok,nein)=>{w.onmessage=e=>e.data.fehler?nein(Error(e.data.fehler)):ok(e.data);w.onerror=e=>nein(Error(e.message||'Texterkennung gestoppt'));w.postMessage(d,tr)});
-  const deu=roh(TEILE.deu),bereit=frag({deu},[deu.buffer]);
-  return {async lies(c){await bereit;const b=new Uint8Array(await (await new Promise(f=>c.toBlob(f,'image/png'))).arrayBuffer());return frag({bild:b},[b.buffer])},ende:()=>w.terminate()}}
+  const u=adresse(TEILE.ocr+ARBEITER),w=new Worker(u);let weg=()=>{};
+  const frag=(d,tr)=>new Promise((ok,nein)=>{weg=nein;w.onmessage=e=>e.data.fehler?nein(Error(e.data.fehler)):ok(e.data);w.onerror=e=>nein(Error(e.message||'Texterkennung gestoppt'));w.postMessage(d,tr)});
+  const deu=roh(TEILE.deu),bereit=frag({deu},[deu.buffer]);bereit.catch(()=>{});
+  return {async lies(c){await bereit;const p=await new Promise(f=>c.toBlob(f,'image/png'));if(!p)throw Error('Das Bild ist zu groß für den Browser');const b=new Uint8Array(await p.arrayBuffer());return frag({bild:b},[b.buffer])},
+    // Beendet den Arbeiter sofort, gibt die Adresse seines Programmcodes frei und löst wartende Aufrufe auf
+    ende(){w.terminate();URL.revokeObjectURL(u);weg(Abbruch())}}}
+const Abbruch=()=>Object.assign(Error('abgebrochen'),{name:'AbortError'});
 
 // Beleuchtung ausgleichen (Schatten bei Handyfotos) und auf Graustufen bringen
 function glaette(c){
@@ -37,38 +40,116 @@ function glaette(c){
   x.putImageData(d,0,0);return c}
 const leinwand=(w,h)=>{const c=document.createElement('canvas');c.width=Math.round(w);c.height=Math.round(h);const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);return c};
 
-const gedreht=(c,w)=>{if(!w)return c;const q=w%180,d=leinwand(q?c.height:c.width,q?c.width:c.height),x=d.getContext('2d');x.translate(d.width/2,d.height/2);x.rotate(w*Math.PI/180);x.drawImage(c,-c.width/2,-c.height/2);return d};
+// Dreht um einen beliebigen Winkel. Die Leinwand wächst mit, es wird also nichts abgeschnitten.
+// iPhones zeichnen nur bis rund 16,7 Millionen Bildpunkte, darüber wird die Leinwand leer. Deshalb notfalls verkleinern.
+const FLAECHE=16e6;
+function gedreht(c,w){
+  if(!w)return c;
+  const a=w*Math.PI/180,s=Math.abs(Math.sin(a)),k=Math.abs(Math.cos(a)),b=Math.ceil(c.width*k+c.height*s-1e-6),h=Math.ceil(c.width*s+c.height*k-1e-6),m=Math.min(1,Math.sqrt(FLAECHE/(b*h))),d=leinwand(b*m,h*m),x=d.getContext('2d');
+  x.imageSmoothingQuality='high';x.translate(d.width/2,d.height/2);x.scale(m,m);x.rotate(a);x.drawImage(c,-c.width/2,-c.height/2);return d}
+const frei=c=>{c.width=c.height=0};
+
+/* ---------- Schräglage und übersehene Zeilen ---------- */
+// Dunkle Punkte auf einer verkleinerten Kopie
+function tinte(c,fein=700){
+  const k=Math.min(1,fein/Math.min(c.width,c.height)),d=leinwand(c.width*k,c.height*k),x=d.getContext('2d',{willReadFrequently:true}),{width:w,height:h}=d;x.imageSmoothingQuality='high';x.drawImage(c,0,0,w,h);
+  const p=x.getImageData(0,0,w,h).data,xs=[],ys=[];for(let j=0;j<w*h;j++)if(p[j*4]<180){xs.push(j%w);ys.push(j/w|0)}
+  frei(d);return {k,w,h,xs,ys}}
+// Winkel, bei dem die Textzeilen am schärfsten getrennt sind. 0 heißt: gerade genug oder nicht eindeutig, dann bleibt das Bild, wie es ist.
+const WINKEL=30;
+function neigung({w,h,xs,ys}){
+  if(xs.length<400)return 0;
+  const jeder=Math.max(1,Math.floor(xs.length/60000)),r=Math.ceil(Math.hypot(w,h)),n=new Int32Array(2*r+3);
+  const schaerfe=(g,hoch)=>{const a=g*Math.PI/180,s=Math.sin(a),k=Math.cos(a);n.fill(0);for(let i=0;i<xs.length;i+=jeder)n[Math.round(hoch?xs[i]*k+ys[i]*s:ys[i]*k-xs[i]*s)+r+1]++;let o=0;for(let i=1;i<n.length;i++)o+=(n[i]-n[i-1])**2;return o};
+  let best={g:0,wert:0};
+  // Beide Richtungen, weil das Blatt auch quer liegen kann
+  for(const hoch of [false,true]){
+    const l=[];for(let g=-WINKEL;g<=WINKEL;g++)l.push([g,schaerfe(g,hoch)]);
+    const mitte=l.map(x=>x[1]).sort((a,b)=>a-b)[WINKEL]||1,top=l.reduce((a,b)=>b[1]>a[1]?b:a);
+    let g=top[0],m=top[1];for(let f=top[0]-.75;f<top[0]+1;f+=.25){const v=schaerfe(f,hoch);if(v>m){m=v;g=f}}
+    const wert=m/mitte;if(wert>best.wert)best={g,wert,mehr:m/schaerfe(0,hoch)}}
+  return Math.abs(best.g)>=2&&best.wert>=1.5&&best.mehr>=1.25?best.g:0}
+// Zählt textähnliche Zeilenstücke im Bild und wie viele davon kein erkanntes Wort haben
+function uebersehen({k,w,h,xs,ys},worte){
+  // Steht der Text senkrecht im Bild (die Texterkennung liest auch das), Achsen tauschen
+  if(worte.filter(x=>x[3]>x[2]).length>worte.length/2){[w,h,xs,ys]=[h,w,ys,xs];worte=worte.map(([x,y,b,t])=>[y,x,t,b])}
+  const T=4,b=w/T,n=Array.from({length:T},()=>Array.from({length:h},()=>new Set()));
+  // Lange senkrechte Striche sind Blattkanten, Schatten oder Tabellenlinien, sie würden die Zeilen verbinden
+  const g=new Uint8Array(w*h);for(let i=0;i<xs.length;i++)g[ys[i]*w+xs[i]]=1;
+  for(let x=0;x<w;x++)for(let y=0;y<h;y++){if(!g[y*w+x])continue;let e=y;while(e<h&&g[e*w+x])e++;if(e-y<=40)for(let i=y;i<e;i++)n[Math.min(T-1,Math.floor(x/b))][i].add(x);y=e}
+  let alle=0,offen=0;
+  for(let t=0;t<T;t++)for(let y=0;y<h;y++){
+    if(n[t][y].size<3)continue;let e=y;const spalten=new Set();while(e<h&&n[t][e].size>=3){n[t][e].forEach(x=>spalten.add(x));e++}
+    // Text hat Lücken zwischen den Wörtern, eine Blattkante oder Linie ist durchgehend
+    let stuecke=0;spalten.forEach(x=>{if(!spalten.has(x-1))stuecke++});
+    if(e-y>=5&&e-y<=60&&spalten.size>=b*.25&&stuecke>=3){alle++;const da=worte.some(([x0,y0,ww,wh])=>x0*k<(t+1)*b&&(x0+ww)*k>t*b&&Math.min(e,(y0+wh)*k)-Math.max(y,y0*k)>=(e-y)*.3);if(!da)offen++}
+    y=e}
+  return {alle,offen}}
 
 // Textstücke einer PDF-Seite zu Zeilen zusammensetzen
 function zeilen(t){let o='',y=null;for(const i of t.items){if(typeof i.str!=='string')continue;const n=i.transform[5];if(y!==null&&Math.abs(n-y)>3&&!o.endsWith('\n'))o+='\n';o+=i.str;if(i.str.trim())y=n;if(i.hasEOL)o+='\n'}return o}
 
-async function lies(datei,melde=()=>{},abbruch={}){
-  const MAX=20,seiten=[];let ocr=null,erkannt=0,sicher=[];
+// Lange Bilder (Bildschirmfotos zum Scrollen) an leeren Stellen teilen. Ohne leere Stelle überlappen die Teile, damit keine Zeile verloren geht.
+const TEILE_MAX=40;
+function abschnitte(b){
+  const {width:w,height:h}=b,hoch=Math.round(w*1.5);if(h<=w*2.2)return {teile:[[0,h]],mehr:0};
+  const k=Math.min(1,160/w,16000/h),c=leinwand(Math.max(1,w*k),h*k),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(b,0,0,c.width,c.height);const p=x.getImageData(0,0,c.width,c.height).data;
+  const unruhe=y=>{let a=255,z=0;for(let i=0;i<c.width;i++){const v=p[(y*c.width+i)*4+1];if(v<a)a=v;if(v>z)z=v}return z-a};
+  const teile=[];let von=0;
+  while(h-von>hoch*1.3){let y=0,lang=0,run=0;
+    for(let i=Math.floor((von+hoch*.7)*k);i<Math.min(c.height,(von+hoch*1.2)*k);i++){run=unruhe(i)<24?run+1:0;if(run>lang){lang=run;y=i-run/2}}
+    if(lang>=2){const bis=Math.round(y/k);teile.push([von,bis]);von=bis}else{teile.push([von,von+hoch]);von+=hoch-Math.round(w*.12)}}
+  teile.push([von,h]);frei(c);return {teile:teile.slice(0,TEILE_MAX),mehr:Math.max(0,teile.length-TEILE_MAX)}}
+
+// signal: AbortSignal. Ältere Fassungen der Seite übergeben stattdessen ein Objekt mit .stopp, auch das funktioniert.
+async function lies(datei,melde=()=>{},signal={}){
+  const MAX=20,seiten=[],erkanntAn=[],echt=typeof signal.addEventListener==='function',aus=()=>echt?signal.aborted:signal.stopp;
+  let ocr=null,lader=null,malt=null,stoppen=null;const belegt=[],neu=c=>(belegt.push(c),c);
+  // Wartet auf p, bricht aber beim Abbrechen sofort ab
+  const halt=echt?new Promise((_,nein)=>{stoppen=()=>nein(Abbruch());signal.addEventListener('abort',stoppen,{once:true})}):new Promise(()=>{});halt.catch(()=>{});
+  const warte=p=>{if(aus())throw Abbruch();return Promise.race([p,halt])};
+  const worte=r=>(r.text.match(/[a-zäöüß]{4,}/gi)||[]).length,guete=r=>r.sicher*Math.min(1,worte(r)/12);
+  // Kurze Seiten mit sicher erkanntem Text sind fertig, sie müssen nicht in allen Richtungen gelesen werden
+  const fertig=r=>guete(r)>=60||r.sicher>=85&&worte(r)>=3;
   // Liegt eine Seite quer oder auf dem Kopf, ist fast nichts lesbar: dann die anderen Richtungen probieren und die beste merken
-  let dreh=0;const guete=r=>r.sicher*Math.min(1,(r.text.match(/[a-zäöüß]{4,}/gi)||[]).length/12);
-  const bild=async c=>{ocr??=erkenner();glaette(c);let best=await ocr.lies(gedreht(c,dreh));
-    if(guete(best)<60)for(const w of [90,270,180,0])if(w!==dreh&&!abbruch.stopp){melde('Seite wird gedreht und noch einmal gelesen');const r=await ocr.lies(gedreht(c,w));if(guete(r)>guete(best)+10){best=r;dreh=w;if(guete(r)>=60)break}}
-    erkannt++;sicher.push(best.sicher);return best.text};
+  let dreh=0;
+  const bild=async(c,nr)=>{
+    ocr??=erkenner();glaette(c);const g=tinte(c),schief=neigung(g),grade=schief?neu(gedreht(c,-schief)):c,leer=g.xs.length<30;
+    const lesen=async(q,w)=>{const d=w?neu(gedreht(q,w)):q;try{const r=await warte(ocr.lies(d));return {...r,...uebersehen(tinte(d,1100),r.worte)}}finally{if(d!==q)frei(d)}};
+    let best=await lesen(grade,dreh);
+    if(!leer&&!fertig(best))for(const w of [90,270,180,0])if(w!==dreh){melde('Seite wird gedreht und noch einmal gelesen');const r=await lesen(grade,w);if(guete(r)>guete(best)+10){best=r;dreh=w;if(fertig(r))break}}
+    // Hat das Geraderücken nicht geholfen, zählt zum Vergleich auch das unveränderte Bild
+    if(schief&&!fertig(best)){const r=await lesen(c,dreh);if(guete(r)>guete(best))best=r}
+    if(grade!==c)frei(grade);frei(c);
+    const unklar=!leer&&(best.sicher<70||!fertig(best)),luecke=best.alle>=4&&best.offen>=Math.max(3,best.alle*.08);
+    erkanntAn.push({nr,sicher:best.sicher,schief,unklar,luecke,zeilen:best.alle,offen:best.offen});return best.text};
+  const fertigMit=(mehr,art='Seiten')=>({seiten,erkannt:erkanntAn.length,sicher:erkanntAn.map(x=>x.sicher),mehr,art,pruefung:erkanntAn});
   try{
-    const pdf=datei.type==='application/pdf'||/\.pdf$/i.test(datei.name);
-    if(pdf){
-      const L=await holePdfjs();melde('PDF wird geöffnet');
-      const lader=L.getDocument({data:new Uint8Array(await datei.arrayBuffer()),BinaryDataFactory:Teile,useWorkerFetch:false,wasmUrl:'x/',isEvalSupported:false});
-      const doc=await lader.promise,n=Math.min(MAX,doc.numPages);
+    if(datei.type==='application/pdf'||/\.pdf$/i.test(datei.name)){
+      const L=await warte(holePdfjs());melde('PDF wird geöffnet');const daten=new Uint8Array(await warte(datei.arrayBuffer()));
+      lader=L.getDocument({data:daten,BinaryDataFactory:Teile,useWorkerFetch:false,wasmUrl:'x/',isEvalSupported:false});
+      const doc=await warte(lader.promise),n=Math.min(MAX,doc.numPages);
       for(let i=1;i<=n;i++){
-        if(abbruch.stopp)throw Error('abgebrochen');
-        melde(`Seite ${i} von ${n} wird gelesen`);const s=await doc.getPage(i);
-        let t=zeilen(await s.getTextContent());
+        melde(`Seite ${i} von ${n} wird gelesen`);const s=await warte(doc.getPage(i));
+        let t=zeilen(await warte(s.getTextContent()));
         if(t.replace(/[^A-Za-zÄÖÜäöüß]/g,'').length<40){
           melde(`Seite ${i} von ${n}: Text wird im Bild erkannt`);
-          const v=s.getViewport({scale:1}),m=Math.min(4,1900/Math.min(v.width,v.height)),w=s.getViewport({scale:m}),c=leinwand(w.width,w.height);
-          await s.render({canvas:c,canvasContext:c.getContext('2d'),viewport:w}).promise;t=await bild(c);c.width=c.height=0}
+          const v=s.getViewport({scale:1}),m=Math.min(4,1900/Math.min(v.width,v.height),Math.sqrt(FLAECHE/(v.width*v.height))),w=s.getViewport({scale:m}),c=neu(leinwand(w.width,w.height));
+          malt=s.render({canvas:c,canvasContext:c.getContext('2d'),viewport:w});malt.promise.catch(()=>{});await warte(malt.promise);malt=null;t=await bild(c,i)}
         seiten.push(t);s.cleanup()}
-      const mehr=doc.numPages-n;await lader.destroy();return {seiten,erkannt,sicher,mehr}}
+      return fertigMit(doc.numPages-n)}
     melde('Text wird im Bild erkannt');
-    const b=await createImageBitmap(datei),m=Math.min(2.5,2000/Math.min(b.width,b.height)),c=leinwand(b.width*m,b.height*m);
-    c.getContext('2d').drawImage(b,0,0,c.width,c.height);b.close();
-    return {seiten:[await bild(c)],erkannt,sicher,mehr:0}
-  }finally{if(ocr)ocr.ende()}}
+    const laden=createImageBitmap(datei);let b;try{b=await warte(laden)}catch(e){laden.then(x=>x.close(),()=>{});throw e}
+    try{
+      const {teile,mehr}=abschnitte(b);
+      for(let i=0;i<teile.length;i++){
+        const [von,bis]=teile[i],h=bis-von,m=Math.min(2.5,2000/Math.min(b.width,teile.length>1?b.width:h),Math.sqrt(FLAECHE/(b.width*h))),c=neu(leinwand(b.width*m,h*m));
+        if(teile.length>1)melde(`Abschnitt ${i+1} von ${teile.length}: Text wird im Bild erkannt`);
+        c.getContext('2d').drawImage(b,0,von,b.width,h,0,0,c.width,c.height);seiten.push(await bild(c,i+1))}
+      return fertigMit(mehr,teile.length>1?'Abschnitte':'Bild')
+    }finally{b.close()}
+  }finally{
+    // Läuft immer, auch nach Fehler oder Abbruch: Texterkennung, Zeichnen und PDF-Arbeiter beenden
+    if(stoppen)signal.removeEventListener('abort',stoppen);if(malt)malt.cancel();if(ocr)ocr.ende();if(lader)lader.destroy().catch(()=>{});belegt.forEach(frei)}}
 return {lies};
 })();
